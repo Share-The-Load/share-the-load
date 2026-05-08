@@ -4,6 +4,7 @@ import {
   Alert,
   Image,
   ImageStyle,
+  Keyboard,
   ScrollView,
   TextInput,
   TextStyle,
@@ -528,6 +529,7 @@ export const OnboardingFlowScreen: FC<OnboardingFlowScreenProps> = function Onbo
   const totalSteps = 3
 
   const goToStep = useCallback((step: number) => {
+    Keyboard.dismiss()
     setCurrentStep(step)
     setOnboardingStep(step)
   }, [])

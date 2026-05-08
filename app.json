@@ -8,7 +8,7 @@
         "projectId": "4044f554-684f-49e8-9b20-ee0a29e9e3c2"
       }
     },
-    "version": "2.0.0",
+    "version": "2.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/app-icon-all.png",
     "userInterfaceStyle": "light",

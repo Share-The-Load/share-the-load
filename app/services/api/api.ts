@@ -198,7 +198,7 @@ export class Api {
   }
 
   async editProfile(email: string, password: string, avatar_id: number): Promise<{ kind: "ok" } | GeneralApiProblem> {
-    const result = await this.request<ApiGenericResponse>("post", `/edit-profile`, { password, email, avatar: avatar_id })
+    const result = await this.request<ApiGenericResponse>("post", `/edit-profile`, { password: password || undefined, email: email || undefined, avatar: avatar_id || undefined })
     if (!result.ok) return result.problem
     return { kind: "ok" }
   }
