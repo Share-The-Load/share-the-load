@@ -24,7 +24,7 @@ export function LaundryPreferences({ profile, refetch }: { profile: User; refetc
   const [editing, setEditing] = useState<Preference>()
   return (
     <>
-      <View style={wide ? { flexDirection: "row", gap: 28 } : undefined}>
+      <View key={wide ? "columns" : "stack"} style={wide ? { flexDirection: "row", gap: 28 } : undefined}>
         <View style={{ flex: wide ? 1 : undefined }}>
           <Text preset="subheading" text="Weekly hours" style={{ marginTop: 20 }} />
           <Text

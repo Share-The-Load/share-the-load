@@ -4,7 +4,7 @@ import { confirmAction } from "app/utils/feedback"
 import { removeReminder } from "app/services/reminders"
 import Modal from "react-native-modal"
 import { Button, Icon, ImageSelect, Text, Toggle } from "app/components"
-import { useColors, themedStyles, spacing } from "app/theme"
+import { useColors, themedStyles, spacing, useWideLayout } from "app/theme"
 import { useScheduleStore } from "app/store"
 import { formatDate } from "app/utils/formatDate"
 import { api, type ScheduleSlot } from "app/services/api"
@@ -12,6 +12,7 @@ import { getLoadImage } from "app/constants/images"
 
 export function ScheduleModal() {
   const colors = useColors()
+  const wide = useWideLayout()
 
   const { $modalLoadsList, $modalEmptyText, $modalLoadItem } = useStyles()
 
@@ -107,12 +108,20 @@ export function ScheduleModal() {
       onBackButtonPress={() => {
         if (!saving) reset()
       }}
-      backdropColor={colors.palette.neutral100}
-      backdropOpacity={1}
+      backdropColor={wide ? "#081D32" : colors.palette.neutral100}
+      backdropOpacity={wide ? 0.56 : 1}
       scrollHorizontal={true}
       coverScreen={true}
     >
-      <ScrollView style={$modalScrollView} pointerEvents={saving ? "none" : "auto"}>
+      <ScrollView
+        style={[$modalScrollView, wide && {
+          flexGrow: 0,
+          borderRadius: 24,
+          backgroundColor: colors.palette.neutral100,
+        }]}
+        contentContainerStyle={wide ? { padding: spacing.lg } : undefined}
+        pointerEvents={saving ? "none" : "auto"}
+      >
         <Text
           preset="subheading"
           style={$modalTitle}

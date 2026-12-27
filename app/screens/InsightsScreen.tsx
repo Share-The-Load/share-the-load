@@ -47,7 +47,7 @@ export const InsightsScreen: FC<MainTabScreenProps<"Insights">> = function Insig
         <Screen preset="scroll" safeAreaEdges={["top"]} contentContainerStyle={$container}>
           <Text preset="heading" text="Insights" style={$heading} />
 
-          <View style={wide ? { flexDirection: "row", gap: 28 } : undefined}>
+          <View key={wide ? "columns" : "stack"} style={wide ? { flexDirection: "row", gap: 28 } : undefined}>
             <View style={{ flex: wide ? 1 : undefined }}>
               {/* Your Stats */}
               <Text preset="subheading" text="Your Stats" style={$sectionTitle} />
@@ -59,10 +59,10 @@ export const InsightsScreen: FC<MainTabScreenProps<"Insights">> = function Insig
               {data.user.loadsByType.length > 0 && (
                 <>
                   <Text preset="default" text="By Type" style={$subLabel} />
-                  <View style={$typeList}>
+                  <View style={[$typeList, wide && { padding: spacing.lg, gap: spacing.md }]}>
                     {data.user.loadsByType.map((item: LoadTypeCount) => (
                       <View key={item.type} style={$typeRow}>
-                        <Text text={item.type} style={$typeLabel} />
+                        <Text text={item.type} style={[$typeLabel, wide && { fontSize: 16, width: 92 }]} />
                         <View style={$barContainer}>
                           <View
                             style={[
@@ -92,10 +92,10 @@ export const InsightsScreen: FC<MainTabScreenProps<"Insights">> = function Insig
               {data.group.loadsByType.length > 0 && (
                 <>
                   <Text preset="default" text="By Type" style={$subLabel} />
-                  <View style={$typeList}>
+                  <View style={[$typeList, wide && { padding: spacing.lg, gap: spacing.md }]}>
                     {data.group.loadsByType.map((item: LoadTypeCount) => (
                       <View key={item.type} style={$typeRow}>
-                        <Text text={item.type} style={$typeLabel} />
+                        <Text text={item.type} style={[$typeLabel, wide && { fontSize: 16, width: 92 }]} />
                         <View style={$barContainer}>
                           <View
                             style={[
@@ -122,7 +122,7 @@ export const InsightsScreen: FC<MainTabScreenProps<"Insights">> = function Insig
                 {(() => {
                   const maxCount = Math.max(...data.group.loadsPerMember.map((m) => m.count))
                   return data.group.loadsPerMember.map((member: MemberLoadCount) => (
-                    <View key={member.username} style={$memberCard}>
+                    <View key={member.username} style={[$memberCard, wide && { paddingVertical: spacing.xl, justifyContent: "center" }]}>
                       {member.count === maxCount && member.count > 0 && (
                         <RNText style={$crownIcon}>{"👑"}</RNText>
                       )}

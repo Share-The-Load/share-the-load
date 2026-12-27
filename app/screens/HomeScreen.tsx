@@ -106,7 +106,7 @@ function Schedule({
         resizeMode="contain"
         style={{ height: 64, width: "100%" }}
       />
-      <View style={wide ? { flexDirection: "row", gap: 28 } : { gap: spacing.sm }}>
+      <View key={wide ? "columns" : "stack"} style={wide ? { flexDirection: "row", gap: 28 } : { gap: spacing.sm }}>
         <View style={{ gap: spacing.sm, flex: wide ? 1 : undefined }}>
           <View style={{ backgroundColor: colors.hero, padding: 20, borderRadius: 24, gap: 10 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
