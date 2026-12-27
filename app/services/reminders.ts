@@ -23,7 +23,7 @@ Notifications.setNotificationHandler({
 let pending = Promise.resolve()
 let calendar: Load[] = []
 let owner: number | undefined
-function reconcile() {
+function reconcile(clearDelivered = false) {
   const run = pending.then(async () => {
     const scheduled = await Notifications.getAllScheduledNotificationsAsync()
     const desired = owner ? planReminders(calendar, owner, reminderOptions(owner), Date.now()) : []
@@ -31,6 +31,15 @@ function reconcile() {
     for (const item of scheduled) {
       if (item.identifier.startsWith("laundry-") && !ids.has(item.identifier)) {
         await Notifications.cancelScheduledNotificationAsync(item.identifier)
+      }
+    }
+    if (clearDelivered) {
+      // Pending alarms and visible notifications are separate OS collections.
+      const presented = await Notifications.getPresentedNotificationsAsync()
+      for (const { request } of presented) {
+        if (request.identifier.startsWith("laundry-")) {
+          await Notifications.dismissNotificationAsync(request.identifier)
+        }
       }
     }
     const existing = new Set(scheduled.map((item) => item.identifier))
@@ -54,7 +63,7 @@ function reconcile() {
 export function syncReminders(userId: number | undefined, loads: Load[]) {
   owner = userId
   calendar = loads
-  void reconcile().catch(() => {})
+  void reconcile(userId === undefined).catch(() => {})
 }
 
 export function removeReminder(loadId: number) {

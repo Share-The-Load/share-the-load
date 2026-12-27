@@ -68,9 +68,13 @@ test("only the nearest 60 alerts are scheduled", () => {
 })
 test("moving, deleting and signing out reconcile only laundry notifications", async () => {
   const scheduled = new Set(["unrelated"])
+  const delivered = new Set(["unrelated", "laundry-1-250-end-123"])
   let options
   const notifications = {
     setNotificationHandler() {},
+    getPresentedNotificationsAsync: async () =>
+      Array.from(delivered, (identifier) => ({ request: { identifier } })),
+    dismissNotificationAsync: async (id) => delivered.delete(id),
     requestPermissionsAsync: async () => ({ granted: true }),
     SchedulableTriggerInputTypes: { DATE: "date" },
     getAllScheduledNotificationsAsync: async () => Array.from(scheduled, (identifier) => ({ identifier })),
@@ -107,8 +111,10 @@ test("moving, deleting and signing out reconcile only laundry notifications", as
   assert.deepEqual([...scheduled], ["unrelated"])
   r.syncReminders(1, [booking(2, 40, 80, 1, base)])
   await r.saveReminders(1, all)
+  assert.equal(delivered.size, 2)
   r.syncReminders(undefined, [])
   await new Promise((resolve) => setImmediate(resolve))
+  assert.deepEqual([...delivered], ["unrelated"])
   assert.deepEqual([...scheduled], ["unrelated"])
 })
 function auth() {
