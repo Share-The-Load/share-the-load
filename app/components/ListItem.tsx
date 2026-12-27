@@ -1,13 +1,6 @@
 import React, { ReactElement } from "react"
-import {
-  StyleProp,
-  TextStyle,
-  TouchableOpacity,
-  TouchableOpacityProps,
-  View,
-  ViewStyle,
-} from "react-native"
-import { colors, spacing } from "../theme"
+import { StyleProp, TextStyle, TouchableOpacity, TouchableOpacityProps, View, ViewStyle } from "react-native"
+import { themedStyles, spacing } from "../theme"
 import { Icon, IconTypes } from "./Icon"
 import { Text, TextProps } from "./Text"
 
@@ -93,6 +86,8 @@ interface ListItemActionProps {
  * - [Documentation and Examples](https://github.com/infinitered/ignite/blob/master/docs/Components-ListItem.md)
  */
 export function ListItem(props: ListItemProps) {
+  const { $separatorTop, $separatorBottom } = useStyles()
+
   const {
     bottomSeparator,
     children,
@@ -175,16 +170,6 @@ function ListItemAction(props: ListItemActionProps) {
   return null
 }
 
-const $separatorTop: ViewStyle = {
-  borderTopWidth: 1,
-  borderTopColor: colors.separator,
-}
-
-const $separatorBottom: ViewStyle = {
-  borderBottomWidth: 1,
-  borderBottomColor: colors.separator,
-}
-
 const $textStyle: TextStyle = {
   paddingVertical: spacing.xs,
   alignSelf: "center",
@@ -209,3 +194,16 @@ const $iconContainerLeft: ViewStyle = {
 const $iconContainerRight: ViewStyle = {
   marginStart: spacing.md,
 }
+
+const useStyles = themedStyles((colors) => {
+  const $separatorTop: ViewStyle = {
+    borderTopWidth: 1,
+    borderTopColor: colors.separator,
+  }
+
+  const $separatorBottom: ViewStyle = {
+    borderBottomWidth: 1,
+    borderBottomColor: colors.separator,
+  }
+  return { $separatorTop, $separatorBottom }
+})

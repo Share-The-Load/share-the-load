@@ -8,7 +8,7 @@ import {
   View,
   ViewStyle,
 } from "react-native"
-import { colors, spacing, typography } from "../theme"
+import { useColors, themedStyles, spacing, typography } from "../theme"
 import { Text, TextProps } from "./Text"
 
 export interface TextFieldAccessoryProps {
@@ -77,6 +77,10 @@ export interface TextFieldProps extends Omit<TextInputProps, "ref"> {
  * - [Documentation and Examples](https://github.com/infinitered/ignite/blob/master/docs/Components-TextField.md)
  */
 export const TextField = forwardRef(function TextField(props: TextFieldProps, ref: Ref<TextInput>) {
+  const colors = useColors()
+
+  const { $inputWrapperStyle, $inputStyle } = useStyles()
+
   const {
     label,
     placeholder,
@@ -116,11 +120,7 @@ export const TextField = forwardRef(function TextField(props: TextFieldProps, re
     $inputStyleOverride,
   ]
 
-  const $helperStyles = [
-    $helperStyle,
-    status === "error" && { color: colors.error },
-    HelperTextProps?.style,
-  ]
+  const $helperStyles = [$helperStyle, status === "error" && { color: colors.error }, HelperTextProps?.style]
 
   function focusInput() {
     if (disabled) return
@@ -137,14 +137,7 @@ export const TextField = forwardRef(function TextField(props: TextFieldProps, re
       onPress={focusInput}
       accessibilityState={{ disabled }}
     >
-      {!!label && (
-        <Text
-          preset="formLabel"
-          text={label}
-          {...LabelTextProps}
-          style={$labelStyles}
-        />
-      )}
+      {!!label && <Text preset="formLabel" text={label} {...LabelTextProps} style={$labelStyles} />}
 
       <View style={$inputWrapperStyles}>
         {!!LeftAccessory && (
@@ -177,21 +170,9 @@ export const TextField = forwardRef(function TextField(props: TextFieldProps, re
         )}
       </View>
 
-      {!!helper && (
-        <Text
-          preset="formHelper"
-          text={helper}
-          {...HelperTextProps}
-          style={$helperStyles}
-        />
-      )}
+      {!!helper && <Text preset="formHelper" text={helper} {...HelperTextProps} style={$helperStyles} />}
       {secondHelper && (
-        <Text
-          preset="formHelper"
-          text={secondHelper}
-          {...HelperTextProps}
-          style={$helperStyles}
-        />
+        <Text preset="formHelper" text={secondHelper} {...HelperTextProps} style={$helperStyles} />
       )}
     </TouchableOpacity>
   )
@@ -199,30 +180,6 @@ export const TextField = forwardRef(function TextField(props: TextFieldProps, re
 
 const $labelStyle: TextStyle = {
   marginBottom: spacing.xs,
-}
-
-const $inputWrapperStyle: ViewStyle = {
-  flexDirection: "row",
-  alignItems: "flex-start",
-  borderWidth: 1,
-  borderRadius: 4,
-  backgroundColor: colors.palette.neutral200,
-  borderColor: colors.palette.neutral400,
-  overflow: "hidden",
-}
-
-const $inputStyle: TextStyle = {
-  flex: 1,
-  alignSelf: "stretch",
-  fontFamily: typography.primary.normal,
-  color: colors.text,
-  fontSize: 16,
-  height: 24,
-  // https://github.com/facebook/react-native/issues/21720#issuecomment-532642093
-  paddingVertical: 0,
-  paddingHorizontal: 0,
-  marginVertical: spacing.xs,
-  marginHorizontal: spacing.sm,
 }
 
 const $helperStyle: TextStyle = {
@@ -241,3 +198,30 @@ const $leftAccessoryStyle: ViewStyle = {
   justifyContent: "center",
   alignItems: "center",
 }
+
+const useStyles = themedStyles((colors) => {
+  const $inputWrapperStyle: ViewStyle = {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    borderWidth: 1,
+    borderRadius: 4,
+    backgroundColor: colors.palette.neutral200,
+    borderColor: colors.palette.neutral400,
+    overflow: "hidden",
+  }
+
+  const $inputStyle: TextStyle = {
+    flex: 1,
+    alignSelf: "stretch",
+    fontFamily: typography.primary.normal,
+    color: colors.text,
+    fontSize: 16,
+    height: 24,
+    // https://github.com/facebook/react-native/issues/21720#issuecomment-532642093
+    paddingVertical: 0,
+    paddingHorizontal: 0,
+    marginVertical: spacing.xs,
+    marginHorizontal: spacing.sm,
+  }
+  return { $inputWrapperStyle, $inputStyle }
+})

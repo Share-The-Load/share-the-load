@@ -30,26 +30,70 @@ import { AppStackScreenProps } from "app/navigators"
 import { AvatarSelect, Button, GroupItem, Text, TextField, Toggle } from "app/components"
 import { FloatingBubbles } from "app/components/FloatingBubbles"
 import { AVATARS } from "app/constants/images"
-import { colors, spacing, typography } from "app/theme"
+import { useColors, themedStyles, spacing, typography } from "app/theme"
 import { useAuthStore } from "app/store"
 import { api } from "app/services/api"
 import type { Group } from "app/services/api/api.types"
 
 const LAUNDRY_ADJECTIVES = [
-  "Fresh", "Fluffy", "Clean", "Crisp", "Soft", "Sudsy", "Sparkling",
-  "Squeaky", "Pristine", "Spotless", "Breezy", "Snugly", "Cozy",
-  "Silky", "Steamy", "Zippy", "Bubbly", "Minty", "Toasty", "Zesty",
+  "Fresh",
+  "Fluffy",
+  "Clean",
+  "Crisp",
+  "Soft",
+  "Sudsy",
+  "Sparkling",
+  "Squeaky",
+  "Pristine",
+  "Spotless",
+  "Breezy",
+  "Snugly",
+  "Cozy",
+  "Silky",
+  "Steamy",
+  "Zippy",
+  "Bubbly",
+  "Minty",
+  "Toasty",
+  "Zesty",
 ]
 
 const LAUNDRY_NOUNS = [
-  "Sock", "Fold", "Spin", "Lint", "Press", "Suds", "Rinse",
-  "Tumble", "Fluff", "Starch", "Dryer", "Washer", "Hanger",
-  "Iron", "Basket", "Sheet", "Towel", "Fabric", "Pleat", "Crease",
+  "Sock",
+  "Fold",
+  "Spin",
+  "Lint",
+  "Press",
+  "Suds",
+  "Rinse",
+  "Tumble",
+  "Fluff",
+  "Starch",
+  "Dryer",
+  "Washer",
+  "Hanger",
+  "Iron",
+  "Basket",
+  "Sheet",
+  "Towel",
+  "Fabric",
+  "Pleat",
+  "Crease",
 ]
 
 const LAUNDRY_TITLES = [
-  "Hero", "Master", "Star", "Pro", "Ninja", "Wizard",
-  "Legend", "Boss", "Ace", "Guru", "Chief", "Champ",
+  "Hero",
+  "Master",
+  "Star",
+  "Pro",
+  "Ninja",
+  "Wizard",
+  "Legend",
+  "Boss",
+  "Ace",
+  "Guru",
+  "Chief",
+  "Champ",
 ]
 
 function generateLaundryUsername(): string {
@@ -62,6 +106,8 @@ function generateLaundryUsername(): string {
 
 // --- Animated Progress Dots ---
 function ProgressDots({ currentStep, totalSteps }: { currentStep: number; totalSteps: number }) {
+  const { $progressDot, $progressDotActive, $progressDotCompleted } = useStyles()
+
   return (
     <View style={$progressContainer}>
       {Array.from({ length: totalSteps }, (_, i) => (
@@ -84,26 +130,20 @@ function SpinningWasher() {
   const rotation = useSharedValue(0)
 
   useEffect(() => {
-    rotation.value = withRepeat(
-      withTiming(360, { duration: 3000, easing: Easing.linear }),
-      -1,
-      false,
-    )
+    rotation.value = withRepeat(withTiming(360, { duration: 3000, easing: Easing.linear }), -1, false)
   }, [])
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ rotate: `${rotation.value}deg` }],
   }))
 
-  return (
-    <Animated.Text style={[{ fontSize: 48, textAlign: "center" }, animatedStyle]}>
-      {"@"}
-    </Animated.Text>
-  )
+  return <Animated.Text style={[{ fontSize: 48, textAlign: "center" }, animatedStyle]}>{"@"}</Animated.Text>
 }
 
 // --- Bouncing Dice Button ---
 function DiceButton({ onPress }: { onPress: () => void }) {
+  const { $diceButton, $diceButtonText } = useStyles()
+
   const scale = useSharedValue(1)
 
   const bounce = useCallback(() => {
@@ -140,7 +180,19 @@ interface UsernameStepProps {
   isUsernameTaken: boolean
 }
 
-function UsernameStep({ username, setUsername, onContinue, isLoading, error, isUsernameTaken }: UsernameStepProps) {
+function UsernameStep({
+  username,
+  setUsername,
+  onContinue,
+  isLoading,
+  error,
+  isUsernameTaken,
+}: UsernameStepProps) {
+  const colors = useColors()
+
+  const { $stepTitle, $stepSubtitle, $usernameCard, $generateLabel, $continueButton, $continueButtonText } =
+    useStyles()
+
   const usernameInput = useRef<TextInput>(null)
 
   const handleGenerate = useCallback(() => {
@@ -155,10 +207,7 @@ function UsernameStep({ username, setUsername, onContinue, isLoading, error, isU
     >
       <Animated.View entering={FadeInUp.delay(200).duration(500)}>
         <Text text="What should we call you?" preset="heading" style={$stepTitle} />
-        <Text
-          text="Every laundry hero needs a name"
-          style={$stepSubtitle}
-        />
+        <Text text="Every laundry hero needs a name" style={$stepSubtitle} />
       </Animated.View>
 
       <Animated.View entering={FadeInDown.delay(400).duration(500)} style={$usernameCard}>
@@ -207,15 +256,26 @@ interface AvatarStepProps {
 }
 
 function AvatarStep({ selectedAvatar, setSelectedAvatar, onContinue, isLoading }: AvatarStepProps) {
+  const colors = useColors()
+
+  const {
+    $stepTitle,
+    $stepSubtitle,
+    $continueButton,
+    $continueButtonText,
+    $avatarCard,
+    $selectedAvatarPreview,
+  } = useStyles()
+
   const bounceValue = useSharedValue(1)
 
-  const handleSelect = useCallback((index: number) => {
-    setSelectedAvatar(index)
-    bounceValue.value = withSequence(
-      withSpring(1.1, { damping: 4 }),
-      withSpring(1, { damping: 8 }),
-    )
-  }, [setSelectedAvatar])
+  const handleSelect = useCallback(
+    (index: number) => {
+      setSelectedAvatar(index)
+      bounceValue.value = withSequence(withSpring(1.1, { damping: 4 }), withSpring(1, { damping: 8 }))
+    },
+    [setSelectedAvatar],
+  )
 
   const selectedAnimStyle = useAnimatedStyle(() => ({
     transform: [{ scale: bounceValue.value }],
@@ -229,10 +289,7 @@ function AvatarStep({ selectedAvatar, setSelectedAvatar, onContinue, isLoading }
     >
       <Animated.View entering={FadeInUp.delay(200).duration(500)}>
         <Text text="Show us your clean side" preset="heading" style={$stepTitle} />
-        <Text
-          text="Pick an avatar that matches your laundry spirit"
-          style={$stepSubtitle}
-        />
+        <Text text="Pick an avatar that matches your laundry spirit" style={$stepSubtitle} />
       </Animated.View>
 
       <Animated.View entering={FadeInDown.delay(400).duration(500)} style={$avatarCard}>
@@ -242,15 +299,9 @@ function AvatarStep({ selectedAvatar, setSelectedAvatar, onContinue, isLoading }
           </Animated.View>
         )}
 
-        <ScrollView
-          contentContainerStyle={$avatarGrid}
-          showsVerticalScrollIndicator={false}
-        >
+        <ScrollView contentContainerStyle={$avatarGrid} showsVerticalScrollIndicator={false}>
           {AVATARS.map((avatar, index) => (
-            <Animated.View
-              key={index}
-              entering={FadeIn.delay(500 + index * 80).duration(300)}
-            >
+            <Animated.View key={index} entering={FadeIn.delay(500 + index * 80).duration(300)}>
               <AvatarSelect
                 avatar={avatar}
                 selected={selectedAvatar === index + 1}
@@ -284,6 +335,23 @@ interface GroupStepProps {
 }
 
 function GroupStep({ onComplete, onSkip }: GroupStepProps) {
+  const colors = useColors()
+
+  const {
+    $stepTitle,
+    $stepSubtitle,
+    $continueButton,
+    $continueButtonText,
+    $groupChoiceCard,
+    $groupChoiceCardAlt,
+    $groupChoiceEmoji,
+    $groupChoiceTitle,
+    $groupChoiceDesc,
+    $skipButtonText,
+    $groupFormCard,
+    $noResults,
+  } = useStyles()
+
   const { setUserGroupId } = useAuthStore()
   const passcodeInput = useRef<TextInput>(null)
 
@@ -297,26 +365,34 @@ function GroupStep({ onComplete, onSkip }: GroupStepProps) {
   const [searchedGroups, setSearchedGroups] = useState<Group[]>([])
   const [isLoading, setIsLoading] = useState(false)
 
-  const groupNameError = hasSubmitted && groupName.length < 6
-    ? (groupName.length === 0 ? "can't be blank" : "must be at least 6 characters")
-    : ""
+  const groupNameError =
+    hasSubmitted && groupName.length < 6
+      ? groupName.length === 0
+        ? "can't be blank"
+        : "must be at least 6 characters"
+      : ""
 
   function search() {
     setIsLoading(true)
-    api.searchGroupsByName(searchGroupName)
+    api
+      .searchGroupsByName(searchGroupName)
       .then((response) => {
         if (response.kind === "ok") setSearchedGroups(response.groups)
         else setSearchedGroups([])
       })
       .catch(() => setSearchedGroups([]))
-      .finally(() => { setIsLoading(false); setHasSearched(true) })
+      .finally(() => {
+        setIsLoading(false)
+        setHasSearched(true)
+      })
   }
 
   function createGroup() {
     setHasSubmitted(true)
     if (groupName.length < 6 || (usePasscode && !passcode)) return
     setIsLoading(true)
-    api.createGroup(groupName, passcode)
+    api
+      .createGroup(groupName, passcode)
       .then((response) => {
         if (response.kind === "ok" && response.group) {
           setUserGroupId(response.group.group_id)
@@ -334,27 +410,34 @@ function GroupStep({ onComplete, onSkip }: GroupStepProps) {
         text: "Join",
         onPress: () => {
           if (group.hasPasscode) {
-            Alert.prompt("Passcode", "Enter the group passcode", [
-              { text: "Cancel", style: "cancel" },
-              {
-                text: "Join",
-                onPress: (code: string | undefined) => {
-                  setIsLoading(true)
-                  api.joinGroup(group.group_id, code || "")
-                    .then((res) => {
-                      if (res.kind === "ok" && res.group) {
-                        setUserGroupId(res.group.group_id)
-                        onComplete()
-                      }
-                    })
-                    .catch(() => Alert.alert("Error", "Wrong passcode!"))
-                    .finally(() => setIsLoading(false))
+            Alert.prompt(
+              "Passcode",
+              "Enter the group passcode",
+              [
+                { text: "Cancel", style: "cancel" },
+                {
+                  text: "Join",
+                  onPress: (code: string | undefined) => {
+                    setIsLoading(true)
+                    api
+                      .joinGroup(group.group_id, code || "")
+                      .then((res) => {
+                        if (res.kind === "ok" && res.group) {
+                          setUserGroupId(res.group.group_id)
+                          onComplete()
+                        }
+                      })
+                      .catch(() => Alert.alert("Error", "Wrong passcode!"))
+                      .finally(() => setIsLoading(false))
+                  },
                 },
-              },
-            ], "secure-text")
+              ],
+              "secure-text",
+            )
           } else {
             setIsLoading(true)
-            api.joinGroup(group.group_id, "")
+            api
+              .joinGroup(group.group_id, "")
               .then((res) => {
                 if (res.kind === "ok" && res.group) {
                   setUserGroupId(res.group.group_id)
@@ -377,19 +460,12 @@ function GroupStep({ onComplete, onSkip }: GroupStepProps) {
     >
       <Animated.View entering={FadeInUp.delay(200).duration(500)}>
         <Text text="Join the laundry revolution" preset="heading" style={$stepTitle} />
-        <Text
-          text="Laundry is better together"
-          style={$stepSubtitle}
-        />
+        <Text text="Laundry is better together" style={$stepSubtitle} />
       </Animated.View>
 
       {mode === "choose" ? (
         <Animated.View entering={FadeInDown.delay(400).duration(500)} style={$groupChoiceContainer}>
-          <TouchableOpacity
-            style={$groupChoiceCard}
-            onPress={() => setMode("create")}
-            activeOpacity={0.8}
-          >
+          <TouchableOpacity style={$groupChoiceCard} onPress={() => setMode("create")} activeOpacity={0.8}>
             <Animated.View entering={FadeInDown.delay(500).duration(400)}>
               <Text style={$groupChoiceEmoji}>{"+"}</Text>
               <Text text="Create a Group" style={$groupChoiceTitle} />
@@ -452,7 +528,14 @@ function GroupStep({ onComplete, onSkip }: GroupStepProps) {
             />
           )}
           {isLoading && <ActivityIndicator color={colors.palette.primary600} style={$loader} />}
-          <Button text="Create Group" preset="primary" style={$continueButton} textStyle={$continueButtonText} onPress={createGroup} disabled={isLoading} />
+          <Button
+            text="Create Group"
+            preset="primary"
+            style={$continueButton}
+            textStyle={$continueButtonText}
+            onPress={createGroup}
+            disabled={isLoading}
+          />
           <Button text="Back" preset="clear" onPress={() => setMode("choose")} />
         </Animated.View>
       ) : (
@@ -467,7 +550,14 @@ function GroupStep({ onComplete, onSkip }: GroupStepProps) {
             placeholder="Type a group name..."
             onSubmitEditing={search}
           />
-          <Button text="Search" preset="primary" style={$continueButton} textStyle={$continueButtonText} onPress={search} disabled={isLoading} />
+          <Button
+            text="Search"
+            preset="primary"
+            style={$continueButton}
+            textStyle={$continueButtonText}
+            onPress={search}
+            disabled={isLoading}
+          />
 
           {isLoading && <ActivityIndicator color={colors.palette.primary600} style={$loader} />}
 
@@ -503,15 +593,9 @@ function GroupStep({ onComplete, onSkip }: GroupStepProps) {
 interface OnboardingFlowScreenProps extends AppStackScreenProps<"OnboardingFlow"> {}
 
 export const OnboardingFlowScreen: FC<OnboardingFlowScreenProps> = function OnboardingFlowScreen(_props) {
-  const {
-    setAuthToken,
-    setRefreshToken,
-    distributeAuthToken,
-    setUserId,
-    setOnboardingComplete,
-    setOnboardingStep,
-    onboardingStep: savedStep,
-  } = useAuthStore()
+  const { $outerContainer, $stepCounter } = useStyles()
+
+  const { signIn, setOnboardingComplete, setOnboardingStep, onboardingStep: savedStep } = useAuthStore()
 
   const isAuthenticated = useAuthStore((s) => !!s.authToken)
   const email = _props.route.params?.email
@@ -539,8 +623,14 @@ export const OnboardingFlowScreen: FC<OnboardingFlowScreenProps> = function Onbo
     setUsernameError("")
     setIsUsernameTaken(false)
 
-    if (username.length === 0) { setUsernameError("can't be blank"); return }
-    if (username.length < 5) { setUsernameError("must be at least 5 characters"); return }
+    if (username.length === 0) {
+      setUsernameError("can't be blank")
+      return
+    }
+    if (username.length < 5) {
+      setUsernameError("must be at least 5 characters")
+      return
+    }
 
     setIsLoading(true)
     try {
@@ -552,11 +642,7 @@ export const OnboardingFlowScreen: FC<OnboardingFlowScreenProps> = function Onbo
       }
 
       const data = await api.register(email!, username, password!)
-      setOnboardingComplete(false)
-      setAuthToken(data.user.token)
-      setRefreshToken(data.user.refreshToken)
-      setUserId(data.user.userId)
-      distributeAuthToken()
+      signIn({ ...data.user, onboardingComplete: false })
       setIsLoading(false)
       goToStep(1)
     } catch {
@@ -582,13 +668,17 @@ export const OnboardingFlowScreen: FC<OnboardingFlowScreenProps> = function Onbo
   const handleGroupComplete = useCallback(async () => {
     setOnboardingComplete(true)
     setOnboardingStep(0)
-    try { await api.completeOnboarding() } catch {}
+    try {
+      await api.completeOnboarding()
+    } catch {}
   }, [])
 
   const handleSkip = useCallback(async () => {
     setOnboardingComplete(true)
     setOnboardingStep(0)
-    try { await api.completeOnboarding() } catch {}
+    try {
+      await api.completeOnboarding()
+    } catch {}
   }, [])
 
   return (
@@ -598,10 +688,7 @@ export const OnboardingFlowScreen: FC<OnboardingFlowScreenProps> = function Onbo
       <View style={$safeArea}>
         <Animated.View entering={FadeIn.duration(600)} style={$header}>
           <ProgressDots currentStep={currentStep} totalSteps={totalSteps} />
-          <Text
-            text={`Step ${currentStep + 1} of ${totalSteps}`}
-            style={$stepCounter}
-          />
+          <Text text={`Step ${currentStep + 1} of ${totalSteps}`} style={$stepCounter} />
         </Animated.View>
 
         <ScrollView
@@ -629,12 +716,7 @@ export const OnboardingFlowScreen: FC<OnboardingFlowScreenProps> = function Onbo
             />
           )}
 
-          {currentStep === 2 && (
-            <GroupStep
-              onComplete={handleGroupComplete}
-              onSkip={handleSkip}
-            />
-          )}
+          {currentStep === 2 && <GroupStep onComplete={handleGroupComplete} onSkip={handleSkip} />}
         </ScrollView>
       </View>
     </View>
@@ -644,11 +726,6 @@ export const OnboardingFlowScreen: FC<OnboardingFlowScreenProps> = function Onbo
 // ============================================================
 // STYLES
 // ============================================================
-
-const $outerContainer: ViewStyle = {
-  flex: 1,
-  backgroundColor: colors.palette.neutral100,
-}
 
 const $safeArea: ViewStyle = {
   flex: 1,
@@ -673,58 +750,8 @@ const $progressContainer: ViewStyle = {
   marginBottom: spacing.xs,
 }
 
-const $progressDot: ViewStyle = {
-  width: 12,
-  height: 12,
-  borderRadius: 6,
-  backgroundColor: colors.palette.neutral300,
-}
-
-const $progressDotActive: ViewStyle = {
-  backgroundColor: colors.palette.primary500,
-  width: 32,
-  borderRadius: 6,
-}
-
-const $progressDotCompleted: ViewStyle = {
-  backgroundColor: colors.palette.primary700,
-}
-
-const $stepCounter: TextStyle = {
-  fontSize: 13,
-  color: colors.palette.accent500,
-  fontFamily: typography.primary.medium,
-}
-
 const $stepContainer: ViewStyle = {
   flex: 1,
-}
-
-const $stepTitle: TextStyle = {
-  marginBottom: spacing.xxs,
-  color: colors.palette.primary800,
-  fontSize: 28,
-  lineHeight: 36,
-  textAlign: "center",
-}
-
-const $stepSubtitle: TextStyle = {
-  textAlign: "center",
-  marginBottom: spacing.xl,
-  color: colors.palette.accent500,
-  fontSize: 16,
-  lineHeight: 22,
-}
-
-const $usernameCard: ViewStyle = {
-  backgroundColor: "rgba(255, 255, 255, 0.92)",
-  borderRadius: 20,
-  padding: spacing.lg,
-  shadowColor: colors.palette.primary800,
-  shadowOffset: { width: 0, height: 4 },
-  shadowOpacity: 0.08,
-  shadowRadius: 20,
-  elevation: 8,
 }
 
 const $generateRow: ViewStyle = {
@@ -734,65 +761,12 @@ const $generateRow: ViewStyle = {
   marginBottom: spacing.md,
 }
 
-const $generateLabel: TextStyle = {
-  fontSize: 15,
-  color: colors.palette.accent600,
-  fontFamily: typography.primary.medium,
-}
-
-const $diceButton: ViewStyle = {
-  backgroundColor: colors.palette.primary100,
-  paddingHorizontal: spacing.md,
-  paddingVertical: spacing.xs,
-  borderRadius: 12,
-  borderWidth: 1.5,
-  borderColor: colors.palette.primary300,
-}
-
-const $diceButtonText: TextStyle = {
-  fontSize: 14,
-  color: colors.palette.primary700,
-  fontFamily: typography.primary.bold,
-}
-
 const $textField: ViewStyle = {
   marginBottom: spacing.md,
 }
 
 const $loader: ViewStyle = {
   marginBottom: spacing.sm,
-}
-
-const $continueButton: ViewStyle = {
-  borderRadius: 14,
-  minHeight: 52,
-  backgroundColor: colors.palette.primary600,
-  marginTop: spacing.xs,
-}
-
-const $continueButtonText: TextStyle = {
-  fontSize: 17,
-  color: colors.palette.neutral100,
-}
-
-const $avatarCard: ViewStyle = {
-  backgroundColor: "rgba(255, 255, 255, 0.92)",
-  borderRadius: 20,
-  padding: spacing.lg,
-  shadowColor: colors.palette.primary800,
-  shadowOffset: { width: 0, height: 4 },
-  shadowOpacity: 0.08,
-  shadowRadius: 20,
-  elevation: 8,
-  alignItems: "center",
-}
-
-const $selectedAvatarPreview: ViewStyle = {
-  marginBottom: spacing.lg,
-  borderRadius: 60,
-  overflow: "hidden",
-  borderWidth: 3,
-  borderColor: colors.palette.primary500,
 }
 
 const $selectedAvatarImage: ImageStyle = {
@@ -812,65 +786,8 @@ const $groupChoiceContainer: ViewStyle = {
   gap: spacing.md,
 }
 
-const $groupChoiceCard: ViewStyle = {
-  backgroundColor: "rgba(255, 255, 255, 0.92)",
-  borderRadius: 20,
-  padding: spacing.xl,
-  shadowColor: colors.palette.primary800,
-  shadowOffset: { width: 0, height: 4 },
-  shadowOpacity: 0.08,
-  shadowRadius: 20,
-  elevation: 8,
-  alignItems: "center",
-  borderWidth: 2,
-  borderColor: colors.palette.primary200,
-}
-
-const $groupChoiceCardAlt: ViewStyle = {
-  borderColor: colors.palette.secondary200,
-}
-
-const $groupChoiceEmoji: TextStyle = {
-  fontSize: 36,
-  lineHeight: 48,
-  textAlign: "center",
-  marginBottom: spacing.sm,
-  color: colors.palette.primary600,
-  fontFamily: typography.primary.bold,
-}
-
-const $groupChoiceTitle: TextStyle = {
-  fontSize: 20,
-  textAlign: "center",
-  color: colors.palette.primary800,
-  fontFamily: typography.primary.bold,
-  marginBottom: spacing.xxs,
-}
-
-const $groupChoiceDesc: TextStyle = {
-  fontSize: 14,
-  textAlign: "center",
-  color: colors.palette.accent500,
-}
-
 const $skipButton: ViewStyle = {
   marginTop: spacing.sm,
-}
-
-const $skipButtonText: TextStyle = {
-  color: colors.palette.accent400,
-  fontSize: 15,
-}
-
-const $groupFormCard: ViewStyle = {
-  backgroundColor: "rgba(255, 255, 255, 0.92)",
-  borderRadius: 20,
-  padding: spacing.lg,
-  shadowColor: colors.palette.primary800,
-  shadowOffset: { width: 0, height: 4 },
-  shadowOpacity: 0.08,
-  shadowRadius: 20,
-  elevation: 8,
 }
 
 const $toggleStyle: ViewStyle = {
@@ -882,8 +799,200 @@ const $searchResults: ViewStyle = {
   marginTop: spacing.md,
 }
 
-const $noResults: TextStyle = {
-  textAlign: "center",
-  color: colors.palette.accent400,
-  marginTop: spacing.md,
-}
+const useStyles = themedStyles((colors) => {
+  const $outerContainer: ViewStyle = {
+    flex: 1,
+    backgroundColor: colors.palette.neutral100,
+  }
+
+  const $progressDot: ViewStyle = {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: colors.palette.neutral300,
+  }
+
+  const $progressDotActive: ViewStyle = {
+    backgroundColor: colors.palette.primary500,
+    width: 32,
+    borderRadius: 6,
+  }
+
+  const $progressDotCompleted: ViewStyle = {
+    backgroundColor: colors.palette.primary700,
+  }
+
+  const $stepCounter: TextStyle = {
+    fontSize: 13,
+    color: colors.palette.accent500,
+    fontFamily: typography.primary.medium,
+  }
+
+  const $stepTitle: TextStyle = {
+    marginBottom: spacing.xxs,
+    color: colors.palette.primary800,
+    fontSize: 28,
+    lineHeight: 36,
+    textAlign: "center",
+  }
+
+  const $stepSubtitle: TextStyle = {
+    textAlign: "center",
+    marginBottom: spacing.xl,
+    color: colors.palette.accent500,
+    fontSize: 16,
+    lineHeight: 22,
+  }
+
+  const $usernameCard: ViewStyle = {
+    backgroundColor: colors.panel,
+    borderRadius: 20,
+    padding: spacing.lg,
+    shadowColor: colors.palette.primary800,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 20,
+    elevation: 8,
+  }
+
+  const $generateLabel: TextStyle = {
+    fontSize: 15,
+    color: colors.palette.accent600,
+    fontFamily: typography.primary.medium,
+  }
+
+  const $diceButton: ViewStyle = {
+    backgroundColor: colors.palette.primary100,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: colors.palette.primary300,
+  }
+
+  const $diceButtonText: TextStyle = {
+    fontSize: 14,
+    color: colors.palette.primary700,
+    fontFamily: typography.primary.bold,
+  }
+
+  const $continueButton: ViewStyle = {
+    borderRadius: 14,
+    minHeight: 52,
+    backgroundColor: colors.action,
+    marginTop: spacing.xs,
+  }
+
+  const $continueButtonText: TextStyle = {
+    fontSize: 17,
+    color: colors.onAction,
+  }
+
+  const $avatarCard: ViewStyle = {
+    backgroundColor: colors.panel,
+    borderRadius: 20,
+    padding: spacing.lg,
+    shadowColor: colors.palette.primary800,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 20,
+    elevation: 8,
+    alignItems: "center",
+  }
+
+  const $selectedAvatarPreview: ViewStyle = {
+    marginBottom: spacing.lg,
+    borderRadius: 60,
+    overflow: "hidden",
+    borderWidth: 3,
+    borderColor: colors.palette.primary500,
+  }
+
+  const $groupChoiceCard: ViewStyle = {
+    backgroundColor: colors.panel,
+    borderRadius: 20,
+    padding: spacing.xl,
+    shadowColor: colors.palette.primary800,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 20,
+    elevation: 8,
+    alignItems: "center",
+    borderWidth: 2,
+    borderColor: colors.palette.primary200,
+  }
+
+  const $groupChoiceCardAlt: ViewStyle = {
+    borderColor: colors.palette.secondary200,
+  }
+
+  const $groupChoiceEmoji: TextStyle = {
+    fontSize: 36,
+    lineHeight: 48,
+    textAlign: "center",
+    marginBottom: spacing.sm,
+    color: colors.palette.primary600,
+    fontFamily: typography.primary.bold,
+  }
+
+  const $groupChoiceTitle: TextStyle = {
+    fontSize: 20,
+    textAlign: "center",
+    color: colors.palette.primary800,
+    fontFamily: typography.primary.bold,
+    marginBottom: spacing.xxs,
+  }
+
+  const $groupChoiceDesc: TextStyle = {
+    fontSize: 14,
+    textAlign: "center",
+    color: colors.palette.accent500,
+  }
+
+  const $skipButtonText: TextStyle = {
+    color: colors.palette.accent400,
+    fontSize: 15,
+  }
+
+  const $groupFormCard: ViewStyle = {
+    backgroundColor: colors.panel,
+    borderRadius: 20,
+    padding: spacing.lg,
+    shadowColor: colors.palette.primary800,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 20,
+    elevation: 8,
+  }
+
+  const $noResults: TextStyle = {
+    textAlign: "center",
+    color: colors.palette.accent400,
+    marginTop: spacing.md,
+  }
+  return {
+    $outerContainer,
+    $progressDot,
+    $progressDotActive,
+    $progressDotCompleted,
+    $stepCounter,
+    $stepTitle,
+    $stepSubtitle,
+    $usernameCard,
+    $generateLabel,
+    $diceButton,
+    $diceButtonText,
+    $continueButton,
+    $continueButtonText,
+    $avatarCard,
+    $selectedAvatarPreview,
+    $groupChoiceCard,
+    $groupChoiceCardAlt,
+    $groupChoiceEmoji,
+    $groupChoiceTitle,
+    $groupChoiceDesc,
+    $skipButtonText,
+    $groupFormCard,
+    $noResults,
+  }
+})

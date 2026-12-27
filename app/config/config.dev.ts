@@ -1,5 +1,4 @@
 export default {
-  // use IP address if using actual phone
-  // API_URL: "http://192.168.4.37:3006",
-  API_URL: "http://localhost:3006"
+  // On a physical device set this to the development machine's LAN URL, including /sharetheload.
+  API_URL: process.env.EXPO_PUBLIC_API_URL || "http://localhost:3000/sharetheload",
 }

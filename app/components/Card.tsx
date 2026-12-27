@@ -8,10 +8,10 @@ import {
   ViewProps,
   ViewStyle,
 } from "react-native"
-import { colors, spacing } from "../theme"
+import { themedStyles, spacing } from "../theme"
 import { Text, TextProps } from "./Text"
 
-type Presets = keyof typeof $containerPresets
+type Presets = "default" | "reversed"
 
 interface CardProps extends TouchableOpacityProps {
   /**
@@ -96,6 +96,8 @@ interface CardProps extends TouchableOpacityProps {
  * - [Documentation and Examples](https://github.com/infinitered/ignite/blob/master/docs/Components-Card.md)
  */
 export function Card(props: CardProps) {
+  const { $containerPresets, $headingPresets, $contentPresets, $footerPresets } = useStyles()
+
   const {
     content,
     footer,
@@ -122,9 +124,7 @@ export function Card(props: CardProps) {
   const isContentPresent = !!(ContentComponent || content)
   const isFooterPresent = !!(FooterComponent || footer)
 
-  const Wrapper = (isPressable ? TouchableOpacity : View) as ComponentType<
-    TouchableOpacityProps | ViewProps
-  >
+  const Wrapper = (isPressable ? TouchableOpacity : View) as ComponentType<TouchableOpacityProps | ViewProps>
   const HeaderContentWrapper = verticalAlignment === "force-footer-bottom" ? View : Fragment
 
   const $containerStyle = [$containerPresets[preset], $containerStyleOverride]
@@ -167,53 +167,24 @@ export function Card(props: CardProps) {
         <HeaderContentWrapper>
           {HeadingComponent ||
             (isHeadingPresent && (
-              <Text
-                weight="bold"
-                text={heading}
-                {...HeadingTextProps}
-                style={$headingStyle}
-              />
+              <Text weight="bold" text={heading} {...HeadingTextProps} style={$headingStyle} />
             ))}
 
           {ContentComponent ||
             (isContentPresent && (
-              <Text
-                weight="normal"
-                text={content}
-                {...ContentTextProps}
-                style={$contentStyle}
-              />
+              <Text weight="normal" text={content} {...ContentTextProps} style={$contentStyle} />
             ))}
         </HeaderContentWrapper>
 
         {FooterComponent ||
           (isFooterPresent && (
-            <Text
-              weight="normal"
-              size="xs"
-              text={footer}
-              {...FooterTextProps}
-              style={$footerStyle}
-            />
+            <Text weight="normal" size="xs" text={footer} {...FooterTextProps} style={$footerStyle} />
           ))}
       </View>
 
       {RightComponent}
     </Wrapper>
   )
-}
-
-const $containerBase: ViewStyle = {
-  borderRadius: spacing.md,
-  padding: spacing.xs,
-  borderWidth: 1,
-  shadowColor: colors.palette.neutral800,
-  shadowOffset: { width: 0, height: 12 },
-  shadowOpacity: 0.08,
-  shadowRadius: 12.81,
-  elevation: 16,
-  minHeight: 96,
-  flexDirection: "row",
 }
 
 const $alignmentWrapper: ViewStyle = {
@@ -228,32 +199,48 @@ const $alignmentWrapperFlexOptions = {
   "force-footer-bottom": "space-between",
 } as const
 
-const $containerPresets = {
-  default: [
-    $containerBase,
-    {
-      backgroundColor: colors.palette.neutral100,
-      borderColor: colors.palette.neutral300,
-    },
-  ] as StyleProp<ViewStyle>,
+const useStyles = themedStyles((colors) => {
+  const $containerBase: ViewStyle = {
+    borderRadius: spacing.md,
+    padding: spacing.xs,
+    borderWidth: 1,
+    shadowColor: colors.palette.neutral800,
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12.81,
+    elevation: 16,
+    minHeight: 96,
+    flexDirection: "row",
+  }
 
-  reversed: [
-    $containerBase,
-    { backgroundColor: colors.palette.neutral800, borderColor: colors.palette.neutral500 },
-  ] as StyleProp<ViewStyle>,
-}
+  const $containerPresets = {
+    default: [
+      $containerBase,
+      {
+        backgroundColor: colors.palette.neutral100,
+        borderColor: colors.palette.neutral300,
+      },
+    ] as StyleProp<ViewStyle>,
 
-const $headingPresets: Record<Presets, TextStyle> = {
-  default: {},
-  reversed: { color: colors.palette.neutral100 },
-}
+    reversed: [
+      $containerBase,
+      { backgroundColor: colors.palette.neutral800, borderColor: colors.palette.neutral500 },
+    ] as StyleProp<ViewStyle>,
+  }
 
-const $contentPresets: Record<Presets, TextStyle> = {
-  default: {},
-  reversed: { color: colors.palette.neutral100 },
-}
+  const $headingPresets: Record<Presets, TextStyle> = {
+    default: {},
+    reversed: { color: colors.palette.neutral100 },
+  }
 
-const $footerPresets: Record<Presets, TextStyle> = {
-  default: {},
-  reversed: { color: colors.palette.neutral100 },
-}
+  const $contentPresets: Record<Presets, TextStyle> = {
+    default: {},
+    reversed: { color: colors.palette.neutral100 },
+  }
+
+  const $footerPresets: Record<Presets, TextStyle> = {
+    default: {},
+    reversed: { color: colors.palette.neutral100 },
+  }
+  return { $containerBase, $containerPresets, $headingPresets, $contentPresets, $footerPresets }
+})

@@ -1,3 +1,4 @@
+import { useColors } from "app/theme";
 import { PropsWithChildren, useCallback, useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import * as SplashScreen from "expo-splash-screen";
@@ -14,16 +15,7 @@ import { runOnJS } from "react-native-worklets";
 const splashImage = require("../../assets/images/splash.png");
 const logoImage = require("../../assets/images/logo_white.png");
 
-SplashScreen.preventAutoHideAsync();
-
-interface AnimatedSplashScreenProps extends PropsWithChildren {
-  isReady: boolean;
-}
-
-export function AnimatedSplashScreen({
-  children,
-  isReady,
-}: AnimatedSplashScreenProps) {
+export function AnimatedSplashScreen({ children }: PropsWithChildren) {
   const [splashHidden, setSplashHidden] = useState(false);
   const [animationComplete, setAnimationComplete] = useState(false);
 
@@ -37,7 +29,7 @@ export function AnimatedSplashScreen({
   }, []);
 
   useEffect(() => {
-    if (isReady && !splashHidden) {
+    if (!splashHidden) {
       SplashScreen.hideAsync().then(() => {
         setSplashHidden(true);
 
@@ -67,43 +59,29 @@ export function AnimatedSplashScreen({
         }, 2200);
       });
     }
-  }, [isReady, splashHidden]);
+  }, [splashHidden]);
 
   const logoStyle = useAnimatedStyle(() => ({
     opacity: logoOpacity.value,
-    transform: [
-      { scale: logoScale.value },
-      { translateY: logoTranslateY.value },
-    ],
+    transform: [{ scale: logoScale.value }, { translateY: logoTranslateY.value }],
   }));
 
   const overlayStyle = useAnimatedStyle(() => ({
     opacity: splashOpacity.value,
   }));
 
+  const theme = useColors();
   return (
     <View style={styles.container}>
       {children}
       {!animationComplete && (
         <Animated.View
-          style={[
-            StyleSheet.absoluteFill,
-            styles.splashContainer,
-            overlayStyle,
-          ]}
+          style={[StyleSheet.absoluteFill, styles.splashContainer, overlayStyle]}
           pointerEvents="none"
         >
-          <Animated.Image
-            source={splashImage}
-            style={styles.backgroundImage}
-            resizeMode="cover"
-          />
-          <View style={styles.overlay} />
-          <Animated.Image
-            source={logoImage}
-            style={[styles.logo, logoStyle]}
-            resizeMode="contain"
-          />
+          <Animated.Image source={splashImage} style={styles.backgroundImage} resizeMode="cover" />
+          <View style={[styles.overlay, theme.dark && { backgroundColor: "rgba(7,25,44,0.72)" }]} />
+          <Animated.Image source={logoImage} style={[styles.logo, logoStyle]} resizeMode="contain" />
         </Animated.View>
       )}
     </View>

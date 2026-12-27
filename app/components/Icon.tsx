@@ -1,3 +1,4 @@
+import { useColors } from "app/theme";
 import * as React from "react";
 import { ComponentType } from "react";
 import {
@@ -32,14 +33,15 @@ export function Icon(props: IconProps) {
     ...WrapperProps
   } = props;
 
+  const scheme = useColors();
   const isPressable = !!WrapperProps.onPress;
-  const Wrapper = (
-    WrapperProps?.onPress ? TouchableOpacity : View
-  ) as ComponentType<TouchableOpacityProps | ViewProps>;
+  const Wrapper = (WrapperProps?.onPress ? TouchableOpacity : View) as ComponentType<
+    TouchableOpacityProps | ViewProps
+  >;
 
   const $imageStyle: StyleProp<ImageStyle> = [
     $imageStyleBase,
-    color !== undefined && { tintColor: color },
+    { tintColor: color ?? scheme.text },
     size !== undefined && { width: size, height: size },
     $imageStyleOverride,
   ];

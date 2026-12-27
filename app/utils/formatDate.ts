@@ -1,12 +1,6 @@
-import { format, parseISO } from "date-fns"
-import { enUS } from "date-fns/locale"
+import { format, isValid, parseISO } from "date-fns"
 
-type Options = Parameters<typeof format>[2]
-
-export const formatDate = (date: string, dateFormat?: string, options?: Options) => {
-  const dateOptions = {
-    ...options,
-    locale: enUS,
-  }
-  return format(parseISO(date), dateFormat ?? "MMM dd, yyyy", dateOptions)
+export const formatDate = (date: string, dateFormat = "MMM dd, yyyy") => {
+  const parsed = parseISO(date || "")
+  return isValid(parsed) ? format(parsed, dateFormat) : "Time unavailable"
 }

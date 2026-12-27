@@ -10,7 +10,7 @@ import {
 } from "react-native"
 import { AppStackScreenProps } from "app/navigators"
 import { Button, GroupItem, Screen, Text, TextField, Toggle } from "app/components"
-import { colors, spacing } from "app/theme"
+import { themedStyles, spacing } from "app/theme"
 import { useAuthStore } from "app/store"
 import { api } from "app/services/api"
 import type { Group } from "app/services/api/api.types"
@@ -20,6 +20,20 @@ const MAX_GROUP_NAME_LENGTH = 25
 interface GroupScreenProps extends AppStackScreenProps<"Group"> {}
 
 export const GroupScreen: FC<GroupScreenProps> = function GroupScreen(_props) {
+  const {
+    $subtitle,
+    $tabContainer,
+    $tabActive,
+    $tabText,
+    $tabTextActive,
+    $section,
+    $resultsLabel,
+    $resultsDivider,
+    $resultsList,
+    $emptyTitle,
+    $emptyHint,
+  } = useStyles()
+
   const { setUserGroupId } = useAuthStore()
   const passcodeInput = useRef<TextInput>(null)
 
@@ -75,10 +89,7 @@ export const GroupScreen: FC<GroupScreenProps> = function GroupScreen(_props) {
         }
       })
       .catch((e) => {
-        Alert.alert(
-          `This is awkward... ${groupName} is taken.`,
-          `You must be cut from the same clean cloth`,
-        )
+        Alert.alert(`This is awkward... ${groupName} is taken.`, `You must be cut from the same clean cloth`)
       })
       .finally(() => {
         setIsLoading(false)
@@ -151,11 +162,7 @@ export const GroupScreen: FC<GroupScreenProps> = function GroupScreen(_props) {
   return (
     <Screen preset="scroll" safeAreaEdges={["top"]} contentContainerStyle={$container}>
       <Text style={$title} preset="heading" text="Group" />
-      <Text
-        text="History is written by the ones with clean clothes"
-        preset="subheading"
-        style={$subtitle}
-      />
+      <Text text="History is written by the ones with clean clothes" preset="subheading" style={$subtitle} />
 
       {/* Tab Switcher */}
       <View style={$tabContainer}>
@@ -164,20 +171,14 @@ export const GroupScreen: FC<GroupScreenProps> = function GroupScreen(_props) {
           onPress={() => setMode("find")}
           activeOpacity={0.7}
         >
-          <Text
-            text="Find Group"
-            style={[$tabText, isFind && $tabTextActive]}
-          />
+          <Text text="Find Group" style={[$tabText, isFind && $tabTextActive]} />
         </TouchableOpacity>
         <TouchableOpacity
           style={[$tab, !isFind && $tabActive]}
           onPress={() => setMode("create")}
           activeOpacity={0.7}
         >
-          <Text
-            text="Create Group"
-            style={[$tabText, !isFind && $tabTextActive]}
-          />
+          <Text text="Create Group" style={[$tabText, !isFind && $tabTextActive]} />
         </TouchableOpacity>
       </View>
 
@@ -222,22 +223,12 @@ export const GroupScreen: FC<GroupScreenProps> = function GroupScreen(_props) {
               </View>
             ) : hasSearched ? (
               <View style={$emptyState}>
-                <Text
-                  preset="subheading"
-                  text="No groups found"
-                  style={$emptyTitle}
-                />
-                <Text
-                  text="Try a different name or create your own group"
-                  style={$emptyHint}
-                />
+                <Text preset="subheading" text="No groups found" style={$emptyTitle} />
+                <Text text="Try a different name or create your own group" style={$emptyHint} />
               </View>
             ) : (
               <View style={$emptyState}>
-                <Text
-                  text="Search for a group to join"
-                  style={$emptyHint}
-                />
+                <Text text="Search for a group to join" style={$emptyHint} />
               </View>
             )}
           </View>
@@ -302,56 +293,11 @@ const $title: TextStyle = {
   marginBottom: spacing.xxs,
 }
 
-const $subtitle: TextStyle = {
-  marginBottom: spacing.xl,
-  color: colors.textDim,
-}
-
-const $tabContainer: ViewStyle = {
-  flexDirection: "row",
-  backgroundColor: colors.palette.neutral300,
-  borderRadius: 10,
-  padding: spacing.xxxs,
-  marginBottom: spacing.lg,
-}
-
 const $tab: ViewStyle = {
   flex: 1,
   paddingVertical: spacing.sm,
   alignItems: "center",
   borderRadius: 8,
-}
-
-const $tabActive: ViewStyle = {
-  backgroundColor: colors.palette.neutral100,
-  shadowColor: colors.palette.neutral900,
-  shadowOffset: { width: 0, height: 1 },
-  shadowOpacity: 0.15,
-  shadowRadius: 2,
-  elevation: 2,
-}
-
-const $tabText: TextStyle = {
-  color: colors.textDim,
-  fontSize: 15,
-  fontWeight: "500",
-}
-
-const $tabTextActive: TextStyle = {
-  color: colors.palette.primary700,
-  fontWeight: "600",
-}
-
-const $section: ViewStyle = {
-  backgroundColor: colors.palette.neutral100,
-  borderRadius: 12,
-  padding: spacing.md,
-  marginBottom: spacing.md,
-  shadowColor: colors.palette.neutral900,
-  shadowOffset: { width: 0, height: 1 },
-  shadowOpacity: 0.08,
-  shadowRadius: 4,
-  elevation: 2,
 }
 
 const $searchButton: ViewStyle = {
@@ -366,43 +312,9 @@ const $resultsSection: ViewStyle = {
   marginTop: spacing.xs,
 }
 
-const $resultsLabel: TextStyle = {
-  color: colors.textDim,
-  fontSize: 13,
-  letterSpacing: 1,
-  marginBottom: spacing.xs,
-}
-
-const $resultsDivider: ViewStyle = {
-  height: 1,
-  backgroundColor: colors.separator,
-  marginBottom: spacing.sm,
-}
-
-const $resultsList: ViewStyle = {
-  backgroundColor: colors.palette.neutral100,
-  borderRadius: 12,
-  padding: spacing.sm,
-  shadowColor: colors.palette.neutral900,
-  shadowOffset: { width: 0, height: 1 },
-  shadowOpacity: 0.08,
-  shadowRadius: 4,
-  elevation: 2,
-}
-
 const $emptyState: ViewStyle = {
   alignItems: "center",
   paddingVertical: spacing.xxl,
-}
-
-const $emptyTitle: TextStyle = {
-  marginBottom: spacing.xs,
-  color: colors.palette.neutral600,
-}
-
-const $emptyHint: TextStyle = {
-  color: colors.textDim,
-  fontSize: 14,
 }
 
 const $loader: ViewStyle = {
@@ -416,3 +328,97 @@ const $toggleStyle: ViewStyle = {
 const $textField: ViewStyle = {
   marginBottom: spacing.md,
 }
+
+const useStyles = themedStyles((colors) => {
+  const $subtitle: TextStyle = {
+    marginBottom: spacing.xl,
+    color: colors.textDim,
+  }
+
+  const $tabContainer: ViewStyle = {
+    flexDirection: "row",
+    backgroundColor: colors.palette.neutral300,
+    borderRadius: 10,
+    padding: spacing.xxxs,
+    marginBottom: spacing.lg,
+  }
+
+  const $tabActive: ViewStyle = {
+    backgroundColor: colors.palette.neutral100,
+    shadowColor: colors.palette.neutral900,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.15,
+    shadowRadius: 2,
+    elevation: 2,
+  }
+
+  const $tabText: TextStyle = {
+    color: colors.textDim,
+    fontSize: 15,
+    fontWeight: "500",
+  }
+
+  const $tabTextActive: TextStyle = {
+    color: colors.palette.primary700,
+    fontWeight: "600",
+  }
+
+  const $section: ViewStyle = {
+    backgroundColor: colors.palette.neutral100,
+    borderRadius: 12,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+    shadowColor: colors.palette.neutral900,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    elevation: 2,
+  }
+
+  const $resultsLabel: TextStyle = {
+    color: colors.textDim,
+    fontSize: 13,
+    letterSpacing: 1,
+    marginBottom: spacing.xs,
+  }
+
+  const $resultsDivider: ViewStyle = {
+    height: 1,
+    backgroundColor: colors.separator,
+    marginBottom: spacing.sm,
+  }
+
+  const $resultsList: ViewStyle = {
+    backgroundColor: colors.palette.neutral100,
+    borderRadius: 12,
+    padding: spacing.sm,
+    shadowColor: colors.palette.neutral900,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    elevation: 2,
+  }
+
+  const $emptyTitle: TextStyle = {
+    marginBottom: spacing.xs,
+    color: colors.palette.neutral600,
+  }
+
+  const $emptyHint: TextStyle = {
+    color: colors.textDim,
+    fontSize: 14,
+  }
+  return {
+    $subtitle,
+    $tabContainer,
+    $tabActive,
+    $tabText,
+    $tabTextActive,
+    $section,
+    $resultsLabel,
+    $resultsDivider,
+    $resultsList,
+    $emptyTitle,
+    $emptyHint,
+  }
+})

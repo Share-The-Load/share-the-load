@@ -10,13 +10,16 @@ import Animated, {
 import { Text, Button } from "app/components"
 import { FloatingBubbles } from "app/components/FloatingBubbles"
 import { AppStackScreenProps } from "../navigators"
-import { colors, spacing } from "../theme"
+import { useColors, themedStyles, spacing } from "../theme"
 
 const welcomeLogo = require("../../assets/images/logo.png")
 
 interface OnboardingScreenProps extends AppStackScreenProps<"Onboarding"> {}
 
 export const OnboardingScreen: FC<OnboardingScreenProps> = function OnboardingScreen(_props) {
+  const { $container, $title, $subtitle, $getStartedButton, $getStartedText, $signInLink } = useStyles()
+  const colors = useColors()
+
   const { navigation } = _props
 
   const logoOpacity = useSharedValue(0)
@@ -29,22 +32,10 @@ export const OnboardingScreen: FC<OnboardingScreenProps> = function OnboardingSc
   const buttonsTranslateY = useSharedValue(30)
 
   useEffect(() => {
-    logoOpacity.value = withDelay(
-      300,
-      withTiming(1, { duration: 800, easing: Easing.out(Easing.cubic) }),
-    )
-    logoScale.value = withDelay(
-      300,
-      withTiming(1, { duration: 800, easing: Easing.out(Easing.back(1.2)) }),
-    )
-    titleOpacity.value = withDelay(
-      700,
-      withTiming(1, { duration: 600, easing: Easing.out(Easing.cubic) }),
-    )
-    titleTranslateY.value = withDelay(
-      700,
-      withTiming(0, { duration: 600, easing: Easing.out(Easing.cubic) }),
-    )
+    logoOpacity.value = withDelay(300, withTiming(1, { duration: 800, easing: Easing.out(Easing.cubic) }))
+    logoScale.value = withDelay(300, withTiming(1, { duration: 800, easing: Easing.out(Easing.back(1.2)) }))
+    titleOpacity.value = withDelay(700, withTiming(1, { duration: 600, easing: Easing.out(Easing.cubic) }))
+    titleTranslateY.value = withDelay(700, withTiming(0, { duration: 600, easing: Easing.out(Easing.cubic) }))
     subtitleOpacity.value = withDelay(
       1000,
       withTiming(1, { duration: 600, easing: Easing.out(Easing.cubic) }),
@@ -53,10 +44,7 @@ export const OnboardingScreen: FC<OnboardingScreenProps> = function OnboardingSc
       1000,
       withTiming(0, { duration: 600, easing: Easing.out(Easing.cubic) }),
     )
-    buttonsOpacity.value = withDelay(
-      1300,
-      withTiming(1, { duration: 600, easing: Easing.out(Easing.cubic) }),
-    )
+    buttonsOpacity.value = withDelay(1300, withTiming(1, { duration: 600, easing: Easing.out(Easing.cubic) }))
     buttonsTranslateY.value = withDelay(
       1300,
       withTiming(0, { duration: 600, easing: Easing.out(Easing.cubic) }),
@@ -90,7 +78,11 @@ export const OnboardingScreen: FC<OnboardingScreenProps> = function OnboardingSc
       <View style={$content}>
         <View style={$topSection}>
           <Animated.View style={logoStyle}>
-            <Image style={$logo} source={welcomeLogo} resizeMode="contain" />
+            <Image
+              style={$logo}
+              source={colors.dark ? require("../../assets/images/logo_white.png") : welcomeLogo}
+              resizeMode="contain"
+            />
           </Animated.View>
 
           <Animated.View style={titleStyle}>
@@ -125,11 +117,6 @@ export const OnboardingScreen: FC<OnboardingScreenProps> = function OnboardingSc
   )
 }
 
-const $container: ViewStyle = {
-  flex: 1,
-  backgroundColor: colors.palette.neutral100,
-}
-
 const $content: ViewStyle = {
   flex: 1,
   justifyContent: "space-between",
@@ -148,40 +135,48 @@ const $logo: ImageStyle = {
   marginBottom: spacing.xl,
 }
 
-const $title: TextStyle = {
-  textAlign: "center",
-  color: colors.palette.primary800,
-  marginBottom: spacing.md,
-  fontSize: 40,
-  lineHeight: 48,
-}
-
-const $subtitle: TextStyle = {
-  textAlign: "center",
-  color: colors.palette.accent500,
-  fontSize: 17,
-  lineHeight: 26,
-  paddingHorizontal: spacing.md,
-}
-
 const $bottomSection: ViewStyle = {
   alignItems: "center",
   gap: spacing.sm,
 }
 
-const $getStartedButton: ViewStyle = {
-  width: "100%",
-  borderRadius: 14,
-  minHeight: 56,
-  backgroundColor: colors.palette.primary600,
-}
+const useStyles = themedStyles((colors) => {
+  const $container: ViewStyle = {
+    flex: 1,
+    backgroundColor: colors.palette.neutral100,
+  }
 
-const $getStartedText: TextStyle = {
-  fontSize: 18,
-  color: colors.palette.neutral100,
-}
+  const $title: TextStyle = {
+    textAlign: "center",
+    color: colors.palette.primary800,
+    marginBottom: spacing.md,
+    fontSize: 40,
+    lineHeight: 48,
+  }
 
-const $signInLink: TextStyle = {
-  color: colors.palette.primary700,
-  fontSize: 15,
-}
+  const $subtitle: TextStyle = {
+    textAlign: "center",
+    color: colors.palette.accent500,
+    fontSize: 17,
+    lineHeight: 26,
+    paddingHorizontal: spacing.md,
+  }
+
+  const $getStartedButton: ViewStyle = {
+    width: "100%",
+    borderRadius: 14,
+    minHeight: 56,
+    backgroundColor: colors.action,
+  }
+
+  const $getStartedText: TextStyle = {
+    fontSize: 18,
+    color: colors.onAction,
+  }
+
+  const $signInLink: TextStyle = {
+    color: colors.palette.primary700,
+    fontSize: 15,
+  }
+  return { $container, $title, $subtitle, $getStartedButton, $getStartedText, $signInLink }
+})

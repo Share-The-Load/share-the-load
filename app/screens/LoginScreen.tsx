@@ -11,7 +11,7 @@ import { Button, Icon, Screen, Text, TextField, TextFieldAccessoryProps } from "
 import { FloatingBubbles } from "../components/FloatingBubbles"
 import { useAuthStore } from "../store"
 import { AppStackScreenProps } from "../navigators"
-import { colors, spacing } from "../theme"
+import { useColors, themedStyles, spacing } from "../theme"
 import { api } from "app/services/api"
 
 const welcomeLogo = require("../../assets/images/logo.png")
@@ -19,6 +19,24 @@ const welcomeLogo = require("../../assets/images/logo.png")
 interface LoginScreenProps extends AppStackScreenProps<"Login"> {}
 
 export const LoginScreen: FC<LoginScreenProps> = function LoginScreen(_props) {
+  const colors = useColors()
+
+  const {
+    $outerContainer,
+    $formContainer,
+    $signIn,
+    $enterDetails,
+    $errorContainer,
+    $hint,
+    $forgotPasswordText,
+    $signInButton,
+    $signInButtonText,
+    $dividerLine,
+    $dividerText,
+    $registerButton,
+    $registerButtonText,
+  } = useStyles()
+
   const authPasswordInput = useRef<TextInput>(null)
 
   const [authPassword, setAuthPassword] = useState("")
@@ -30,14 +48,7 @@ export const LoginScreen: FC<LoginScreenProps> = function LoginScreen(_props) {
   const [loginError, setLoginError] = useState("")
   const { navigation } = _props
 
-  const {
-    setAuthToken,
-    setRefreshToken,
-    distributeAuthToken,
-    setUserGroupId,
-    setUserId,
-    setOnboardingComplete,
-  } = useAuthStore()
+  const signIn = useAuthStore((s) => s.signIn)
 
   // Entrance animations
   const logoOpacity = useSharedValue(0)
@@ -46,14 +57,8 @@ export const LoginScreen: FC<LoginScreenProps> = function LoginScreen(_props) {
 
   useEffect(() => {
     logoOpacity.value = withTiming(1, { duration: 600, easing: Easing.out(Easing.cubic) })
-    formOpacity.value = withDelay(
-      300,
-      withTiming(1, { duration: 600, easing: Easing.out(Easing.cubic) }),
-    )
-    formTranslateY.value = withDelay(
-      300,
-      withTiming(0, { duration: 600, easing: Easing.out(Easing.cubic) }),
-    )
+    formOpacity.value = withDelay(300, withTiming(1, { duration: 600, easing: Easing.out(Easing.cubic) }))
+    formTranslateY.value = withDelay(300, withTiming(0, { duration: 600, easing: Easing.out(Easing.cubic) }))
 
     return () => {
       setAuthPassword("")
@@ -95,16 +100,11 @@ export const LoginScreen: FC<LoginScreenProps> = function LoginScreen(_props) {
         setIsSubmitted(false)
         setAuthPassword("")
         setAuthEmailUsername("")
-        if (data.user.groupId !== null) setUserGroupId(data.user.groupId)
-        setOnboardingComplete(data.user.onboardingComplete ?? true)
-        setAuthToken(data.user.token)
-        setRefreshToken(data.user.refreshToken)
-        distributeAuthToken()
-        setUserId(data.user.userId)
+        signIn(data.user)
         setIsLoading(false)
       })
-      .catch(() => {
-        setLoginError("Invalid username or password")
+      .catch((e) => {
+        setLoginError(e.message || "Couldn’t sign in. Please try again.")
         setIsLoading(false)
       })
   }
@@ -144,15 +144,16 @@ export const LoginScreen: FC<LoginScreenProps> = function LoginScreen(_props) {
         style={$screen}
       >
         <Animated.View style={[$logoContainer, logoStyle]}>
-          <Image style={$welcomeLogo} source={welcomeLogo} resizeMode="contain" />
+          <Image
+            style={$welcomeLogo}
+            source={colors.dark ? require("../../assets/images/logo_white.png") : welcomeLogo}
+            resizeMode="contain"
+          />
         </Animated.View>
 
         <Animated.View style={[$formContainer, formStyle]}>
           <Text testID="login-heading" text="Welcome Back" preset="heading" style={$signIn} />
-          <Text
-            text="Sign in to your account"
-            style={$enterDetails}
-          />
+          <Text text="Sign in to your account" style={$enterDetails} />
 
           {isLoading && <ActivityIndicator style={$loader} color={colors.palette.primary600} />}
 
@@ -230,11 +231,6 @@ export const LoginScreen: FC<LoginScreenProps> = function LoginScreen(_props) {
   )
 }
 
-const $outerContainer: ViewStyle = {
-  flex: 1,
-  backgroundColor: colors.palette.neutral100,
-}
-
 const $screen: ViewStyle = {
   backgroundColor: "transparent",
 }
@@ -255,32 +251,6 @@ const $welcomeLogo: ImageStyle = {
   width: 180,
 }
 
-const $formContainer: ViewStyle = {
-  backgroundColor: "rgba(255, 255, 255, 0.92)",
-  borderRadius: 20,
-  paddingHorizontal: spacing.lg,
-  paddingVertical: spacing.xl,
-  shadowColor: colors.palette.primary800,
-  shadowOffset: { width: 0, height: 4 },
-  shadowOpacity: 0.08,
-  shadowRadius: 20,
-  elevation: 8,
-}
-
-const $signIn: TextStyle = {
-  marginBottom: spacing.xxs,
-  color: colors.palette.primary800,
-  fontSize: 30,
-  lineHeight: 38,
-}
-
-const $enterDetails: TextStyle = {
-  marginBottom: spacing.lg,
-  color: colors.palette.accent500,
-  fontSize: 16,
-  lineHeight: 22,
-}
-
 const $loader: ViewStyle = {
   marginBottom: spacing.sm,
 }
@@ -289,62 +259,110 @@ const $textField: ViewStyle = {
   marginBottom: spacing.md,
 }
 
-const $errorContainer: ViewStyle = {
-  backgroundColor: colors.errorBackground,
-  borderRadius: 8,
-  paddingHorizontal: spacing.sm,
-  paddingVertical: spacing.xs,
-  marginBottom: spacing.sm,
-}
-
-const $hint: TextStyle = {
-  color: colors.error,
-}
-
-const $forgotPasswordText: TextStyle = {
-  color: colors.palette.primary700,
-  fontSize: 14,
-}
-
-const $signInButton: ViewStyle = {
-  marginTop: spacing.md,
-  borderRadius: 14,
-  minHeight: 52,
-  backgroundColor: colors.palette.primary600,
-}
-
-const $signInButtonText: TextStyle = {
-  fontSize: 17,
-  color: colors.palette.neutral100,
-}
-
 const $divider: ViewStyle = {
   flexDirection: "row",
   alignItems: "center",
   marginVertical: spacing.lg,
 }
 
-const $dividerLine: ViewStyle = {
-  flex: 1,
-  height: 1,
-  backgroundColor: colors.palette.neutral300,
-}
+const useStyles = themedStyles((colors) => {
+  const $outerContainer: ViewStyle = {
+    flex: 1,
+    backgroundColor: colors.palette.neutral100,
+  }
 
-const $dividerText: TextStyle = {
-  marginHorizontal: spacing.sm,
-  color: colors.palette.neutral400,
-  fontSize: 14,
-}
+  const $formContainer: ViewStyle = {
+    backgroundColor: colors.panel,
+    borderRadius: 20,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.xl,
+    shadowColor: colors.palette.primary800,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 20,
+    elevation: 8,
+  }
 
-const $registerButton: ViewStyle = {
-  borderRadius: 14,
-  minHeight: 52,
-  borderColor: colors.palette.primary500,
-  borderWidth: 1.5,
-  backgroundColor: "transparent",
-}
+  const $signIn: TextStyle = {
+    marginBottom: spacing.xxs,
+    color: colors.palette.primary800,
+    fontSize: 30,
+    lineHeight: 38,
+  }
 
-const $registerButtonText: TextStyle = {
-  fontSize: 17,
-  color: colors.palette.primary700,
-}
+  const $enterDetails: TextStyle = {
+    marginBottom: spacing.lg,
+    color: colors.palette.accent500,
+    fontSize: 16,
+    lineHeight: 22,
+  }
+
+  const $errorContainer: ViewStyle = {
+    backgroundColor: colors.errorBackground,
+    borderRadius: 8,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    marginBottom: spacing.sm,
+  }
+
+  const $hint: TextStyle = {
+    color: colors.error,
+  }
+
+  const $forgotPasswordText: TextStyle = {
+    color: colors.palette.primary700,
+    fontSize: 14,
+  }
+
+  const $signInButton: ViewStyle = {
+    marginTop: spacing.md,
+    borderRadius: 14,
+    minHeight: 52,
+    backgroundColor: colors.action,
+  }
+
+  const $signInButtonText: TextStyle = {
+    fontSize: 17,
+    color: colors.onAction,
+  }
+
+  const $dividerLine: ViewStyle = {
+    flex: 1,
+    height: 1,
+    backgroundColor: colors.palette.neutral300,
+  }
+
+  const $dividerText: TextStyle = {
+    marginHorizontal: spacing.sm,
+    color: colors.palette.neutral400,
+    fontSize: 14,
+  }
+
+  const $registerButton: ViewStyle = {
+    borderRadius: 14,
+    minHeight: 52,
+    borderColor: colors.palette.primary500,
+    borderWidth: 1.5,
+    backgroundColor: "transparent",
+  }
+
+  const $registerButtonText: TextStyle = {
+    fontSize: 17,
+    color: colors.palette.primary700,
+  }
+  return {
+    $outerContainer,
+    $formContainer,
+    $signIn,
+    $enterDetails,
+    $errorContainer,
+    $hint,
+    $forgotPasswordText,
+    $signInButton,
+    $signInButtonText,
+    $dividerLine,
+    $dividerText,
+    $registerButton,
+    $registerButtonText,
+  }
+})

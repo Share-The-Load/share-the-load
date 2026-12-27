@@ -9,7 +9,7 @@ import {
   ViewStyle,
 } from "react-native"
 
-import { colors, spacing } from "app/theme"
+import { themedStyles, spacing } from "app/theme"
 
 export interface AvatarSelectProps extends TouchableOpacityProps {
   /**
@@ -26,6 +26,8 @@ export interface AvatarSelectProps extends TouchableOpacityProps {
  * Describe your component here
  */
 export const AvatarSelect = function AvatarSelect(props: AvatarSelectProps) {
+  const { $selectedImageStyle } = useStyles()
+
   const { style, avatar, selected, onPress } = props
   const $styles = [$container, style]
 
@@ -54,9 +56,12 @@ const $imageStyle: StyleProp<ImageStyle> = {
   opacity: 0.5,
 }
 
-const $selectedImageStyle: StyleProp<ImageStyle> = {
-  borderWidth: 4,
-  borderColor: colors.palette.primary700,
-  width: 80,
-  height: 80,
-}
+const useStyles = themedStyles((colors) => {
+  const $selectedImageStyle: StyleProp<ImageStyle> = {
+    borderWidth: 4,
+    borderColor: colors.palette.primary700,
+    width: 80,
+    height: 80,
+  }
+  return { $selectedImageStyle }
+})

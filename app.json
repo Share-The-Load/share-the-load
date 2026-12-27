@@ -8,10 +8,10 @@
         "projectId": "4044f554-684f-49e8-9b20-ee0a29e9e3c2"
       }
     },
-    "version": "2.1.0",
+    "version": "2.2.0",
     "orientation": "portrait",
     "icon": "./assets/images/app-icon-all.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "android": {
       "icon": "./assets/images/app-icon-android-legacy.png",
       "package": "com.sharetheload.app",
@@ -40,6 +40,7 @@
     "plugins": [
       "@react-native-community/datetimepicker",
       "expo-font",
+      ["expo-secure-store", { "faceIDPermission": false }],
       [
         "expo-splash-screen",
         {

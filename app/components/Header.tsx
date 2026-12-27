@@ -1,13 +1,6 @@
 import React, { ReactElement } from "react"
-import {
-  StyleProp,
-  TextStyle,
-  TouchableOpacity,
-  TouchableOpacityProps,
-  View,
-  ViewStyle,
-} from "react-native"
-import { colors, spacing } from "../theme"
+import { StyleProp, TextStyle, TouchableOpacity, TouchableOpacityProps, View, ViewStyle } from "react-native"
+import { useColors, themedStyles, spacing } from "../theme"
 import { ExtendedEdge, useSafeAreaInsetsStyle } from "../utils/useSafeAreaInsetsStyle"
 import { Icon, IconTypes } from "./Icon"
 import { Text, TextProps } from "./Text"
@@ -111,6 +104,8 @@ interface HeaderActionProps {
  * - [Documentation and Examples](https://github.com/infinitered/ignite/blob/master/docs/Components-Header.md)
  */
 export function Header(props: HeaderProps) {
+  const colors = useColors()
+
   const {
     backgroundColor = colors.background,
     LeftActionComponent,
@@ -155,12 +150,7 @@ export function Header(props: HeaderProps) {
             ]}
             pointerEvents="none"
           >
-            <Text
-              weight="medium"
-              size="md"
-              text={title}
-              style={[$title, $titleStyleOverride]}
-            />
+            <Text weight="medium" size="md" text={title} style={[$title, $titleStyleOverride]} />
           </View>
         )}
 
@@ -178,6 +168,8 @@ export function Header(props: HeaderProps) {
 }
 
 function HeaderAction(props: HeaderActionProps) {
+  const { $actionText } = useStyles()
+
   const { backgroundColor, icon, text, onPress, ActionComponent, iconColor } = props
 
   if (ActionComponent) return ActionComponent
@@ -234,10 +226,6 @@ const $actionTextContainer: ViewStyle = {
   zIndex: 2,
 }
 
-const $actionText: TextStyle = {
-  color: colors.tint,
-}
-
 const $actionIconContainer: ViewStyle = {
   flexGrow: 0,
   alignItems: "center",
@@ -265,3 +253,10 @@ const $titleWrapperFlex: ViewStyle = {
   justifyContent: "center",
   flexGrow: 1,
 }
+
+const useStyles = themedStyles((colors) => {
+  const $actionText: TextStyle = {
+    color: colors.tint,
+  }
+  return { $actionText }
+})

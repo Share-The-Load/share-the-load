@@ -3,7 +3,7 @@ import { Image, ImageStyle, TextStyle, View, ViewStyle } from "react-native"
 import { Button, Text } from "app/components"
 import { useAuthStore } from "../store"
 import { AppStackScreenProps } from "../navigators"
-import { colors, spacing } from "../theme"
+import { useColors, themedStyles, spacing } from "../theme"
 import { useHeader } from "../utils/useHeader"
 import { useSafeAreaInsetsStyle } from "../utils/useSafeAreaInsetsStyle"
 
@@ -12,6 +12,10 @@ const laundryRoom = require("../../assets/images/laundry_room.png")
 interface WelcomeScreenProps extends AppStackScreenProps<"Welcome"> {}
 
 export const WelcomeScreen: FC<WelcomeScreenProps> = function WelcomeScreen(_props) {
+  const colors = useColors()
+
+  const { $container, $bottomContainer } = useStyles()
+
   const { navigation } = _props
   const logout = useAuthStore((s) => s.logout)
 
@@ -68,11 +72,6 @@ export const WelcomeScreen: FC<WelcomeScreenProps> = function WelcomeScreen(_pro
   )
 }
 
-const $container: ViewStyle = {
-  flex: 1,
-  backgroundColor: colors.background,
-}
-
 const $topContainer: ViewStyle = {
   flexShrink: 1,
   flexGrow: 1,
@@ -81,16 +80,6 @@ const $topContainer: ViewStyle = {
   paddingHorizontal: spacing.lg,
 }
 
-const $bottomContainer: ViewStyle = {
-  flexShrink: 1,
-  flexGrow: 0,
-  flexBasis: "43%",
-  backgroundColor: colors.palette.neutral100,
-  borderTopLeftRadius: 16,
-  borderTopRightRadius: 16,
-  paddingHorizontal: spacing.lg,
-  justifyContent: "space-around",
-}
 const $welcomeLogo: ImageStyle = {
   height: 250,
   width: "100%",
@@ -100,3 +89,22 @@ const $welcomeLogo: ImageStyle = {
 const $welcomeHeading: TextStyle = {
   marginBottom: spacing.md,
 }
+
+const useStyles = themedStyles((colors) => {
+  const $container: ViewStyle = {
+    flex: 1,
+    backgroundColor: colors.background,
+  }
+
+  const $bottomContainer: ViewStyle = {
+    flexShrink: 1,
+    flexGrow: 0,
+    flexBasis: "43%",
+    backgroundColor: colors.palette.neutral100,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+    paddingHorizontal: spacing.lg,
+    justifyContent: "space-around",
+  }
+  return { $container, $bottomContainer }
+})

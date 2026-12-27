@@ -1,12 +1,12 @@
 import { create } from "zustand"
+import * as SecureStore from "expo-secure-store"
 import { mmkvStorage } from "app/utils/storage"
-import { api } from "app/services/api"
+import { api, type Session } from "app/services/api"
 
 const STORAGE_KEY = "auth-storage"
-
-type PersistedState = {
-  authToken?: string
-  refreshToken?: string
+const TOKEN_KEY = "laundry-session"
+type Tokens = { authToken?: string; refreshToken?: string }
+type Metadata = {
   userId?: number
   userGroupId?: number
   onboardingComplete: boolean
@@ -14,132 +14,123 @@ type PersistedState = {
   pendingInviteCode?: string
 }
 
-function loadPersistedState(): Partial<PersistedState> {
+function readSession(): Partial<Metadata> & Tokens {
   try {
     const raw = mmkvStorage.getString(STORAGE_KEY)
     if (!raw) return {}
-    const parsed = JSON.parse(raw)
-    return parsed?.state ?? {}
+    const { authToken, refreshToken, ...metadata } = JSON.parse(raw).state
+    if (authToken) {
+      // Remove the legacy copy only after the device keychain accepts the migration.
+      SecureStore.setItem(TOKEN_KEY, JSON.stringify({ authToken, refreshToken }))
+      mmkvStorage.set(STORAGE_KEY, JSON.stringify({ state: metadata, version: 1 }))
+    }
+    const tokens = metadata.userId ? JSON.parse(SecureStore.getItem(TOKEN_KEY) || "{}") : {}
+    return { ...metadata, ...tokens }
   } catch {
     return {}
   }
 }
 
-function savePersistedState(state: PersistedState) {
-  try {
-    mmkvStorage.set(STORAGE_KEY, JSON.stringify({ state, version: 0 }))
-  } catch {}
-}
+const persisted = readSession()
+// A second 403 may arrive after a parallel request has already rotated the token.
+let replacedAuthorization: string | undefined
+let refreshing: Promise<boolean> | undefined
 
-const persisted = loadPersistedState()
-
-interface AuthState {
-  authToken: string | undefined
-  refreshToken: string | undefined
-  userId: number | undefined
-  userGroupId: number | undefined
-  onboardingComplete: boolean
-  onboardingStep: number
-  validated: boolean
-  pendingInviteCode: string | undefined
-
-  isAuthenticated: boolean
-  hasGroup: boolean
-
-  setAuthToken: (value: string | undefined) => void
-  setRefreshToken: (value: string | undefined) => void
-  setUserId: (value: number | undefined) => void
-  setUserGroupId: (value: number | undefined) => void
+interface AuthState extends Metadata, Tokens {
+  signIn: (session: Session) => void
+  setUserGroupId: (id?: number) => void
   setOnboardingComplete: (value: boolean) => void
-  setOnboardingStep: (value: number) => void
-  setPendingInviteCode: (value: string | undefined) => void
+  setOnboardingStep: (step: number) => void
+  setPendingInviteCode: (code?: string) => void
   distributeAuthToken: () => void
   validateAndRefreshToken: () => Promise<void>
   logout: () => void
 }
 
 export const useAuthStore = create<AuthState>()((set, get) => ({
-  authToken: persisted.authToken,
-  refreshToken: persisted.refreshToken,
-  userId: persisted.userId,
-  userGroupId: persisted.userGroupId,
+  ...persisted,
   onboardingComplete: persisted.onboardingComplete ?? true,
   onboardingStep: persisted.onboardingStep ?? 0,
-  validated: false,
-  pendingInviteCode: persisted.pendingInviteCode,
-
-  get isAuthenticated() {
-    return !!get().authToken
+  signIn: (session) => {
+    const tokens = { authToken: session.token, refreshToken: session.refreshToken }
+    SecureStore.setItem(TOKEN_KEY, JSON.stringify(tokens))
+    replacedAuthorization = undefined
+    api.setHeader("Authorization", `Bearer ${session.token}`)
+    set({
+      ...tokens,
+      userId: session.userId,
+      userGroupId: session.groupId ?? undefined,
+      onboardingComplete: session.onboardingComplete ?? true,
+    })
   },
-
-  get hasGroup() {
-    return !!get().userGroupId
-  },
-
-  setAuthToken: (value) => set({ authToken: value }),
-  setRefreshToken: (value) => set({ refreshToken: value }),
-  setUserId: (value) => set({ userId: value }),
-  setUserGroupId: (value) => set({ userGroupId: value }),
-  setOnboardingComplete: (value) => set({ onboardingComplete: value }),
-  setOnboardingStep: (value) => set({ onboardingStep: value }),
-  setPendingInviteCode: (value) => set({ pendingInviteCode: value }),
-
+  setUserGroupId: (userGroupId) => set({ userGroupId }),
+  setOnboardingComplete: (onboardingComplete) => set({ onboardingComplete }),
+  setOnboardingStep: (onboardingStep) => set({ onboardingStep }),
+  setPendingInviteCode: (pendingInviteCode) => set({ pendingInviteCode }),
   distributeAuthToken: () => {
     const token = get().authToken
-    api.setHeader("Authorization", `Bearer ${token}`)
+    if (token) api.setHeader("Authorization", `Bearer ${token}`)
   },
-
   validateAndRefreshToken: async () => {
-    const { authToken, refreshToken: rt } = get()
+    const { authToken, distributeAuthToken } = get()
     if (!authToken) return
-
-    try {
-      await api.validateToken(authToken)
-      api.setHeader("Authorization", `Bearer ${authToken}`)
-      set({ validated: true })
-    } catch {
-      if (!rt) {
-        get().logout()
-        return
-      }
-      try {
-        const response: any = await api.refreshToken(rt)
-        set({
-          authToken: response.user.token,
-          refreshToken: response.user.refreshToken,
-          onboardingComplete: response.user.onboardingComplete ?? true,
-          validated: true,
-        })
-        api.setHeader("Authorization", `Bearer ${response.user.token}`)
-      } catch {
-        console.error("Error refreshing token")
-        get().logout()
-      }
+    distributeAuthToken()
+    const result = await api.validateToken(authToken)
+    if (!result.ok && ["rejected", "unauthorized", "forbidden"].includes(result.problem.kind)) {
+      await api.renewSession?.(`Bearer ${authToken}`)
     }
   },
-
-  logout: () =>
+  logout: () => {
+    refreshing = undefined
+    replacedAuthorization = undefined
+    delete api.axios.defaults.headers.common.Authorization
+    try {
+      SecureStore.setItem(TOKEN_KEY, "")
+    } catch {
+      void SecureStore.deleteItemAsync(TOKEN_KEY).catch(() => {})
+    }
     set({
       authToken: undefined,
       refreshToken: undefined,
       userId: undefined,
       userGroupId: undefined,
-      validated: false,
       onboardingComplete: true,
       onboardingStep: 0,
       pendingInviteCode: undefined,
-    }),
+    })
+  },
 }))
 
-// Sync persisted fields to MMKV on every state change
-useAuthStore.subscribe((state) => {
-  savePersistedState({
-    authToken: state.authToken,
-    refreshToken: state.refreshToken,
-    userId: state.userId,
-    userGroupId: state.userGroupId,
-    onboardingComplete: state.onboardingComplete,
-    onboardingStep: state.onboardingStep,
-    pendingInviteCode: state.pendingInviteCode,
-  })
+api.renewSession = async (authorization) => {
+  const { authToken, refreshToken, logout, signIn } = useAuthStore.getState()
+  if (!authToken) return false
+  if (authorization !== `Bearer ${authToken}`) return authorization === replacedAuthorization
+  if (!refreshToken) {
+    logout()
+    return false
+  }
+  if (!refreshing) {
+    refreshing = api
+      .refreshToken(refreshToken)
+      .then((result) => {
+        if (useAuthStore.getState().refreshToken !== refreshToken) return false
+        if (result.ok) {
+          signIn(result.data.user)
+          replacedAuthorization = authorization
+          return true
+        }
+        if (["unauthorized", "forbidden"].includes(result.problem.kind)) logout()
+        return false
+      })
+      .catch(() => false)
+      .finally(() => {
+        refreshing = undefined
+      })
+  }
+  return refreshing
+}
+
+useAuthStore.subscribe(({ userId, userGroupId, onboardingComplete, onboardingStep, pendingInviteCode }) => {
+  const state = { userId, userGroupId, onboardingComplete, onboardingStep, pendingInviteCode }
+  mmkvStorage.set(STORAGE_KEY, JSON.stringify({ state, version: 1 }))
 })

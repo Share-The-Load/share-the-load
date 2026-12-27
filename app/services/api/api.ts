@@ -11,11 +11,15 @@ import type {
   ApiJoinByInviteResponse,
   ApiLoadsResponse,
   ApiScheduleResponse,
+  ScheduleSlot,
+  Session,
   InsightsData,
   Group,
   GroupDay,
   User,
 } from "./api.types"
+
+const deviceZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone
 
 export const DEFAULT_API_CONFIG: ApiConfig = {
   url: Config.API_URL,
@@ -25,6 +29,7 @@ export const DEFAULT_API_CONFIG: ApiConfig = {
 export class Api {
   axios: AxiosInstance
   config: ApiConfig
+  renewSession?: (authorization: string) => Promise<boolean>
 
   constructor(config: ApiConfig = DEFAULT_API_CONFIG) {
     this.config = config
@@ -39,13 +44,27 @@ export class Api {
     this.axios.defaults.headers.common[key] = value
   }
 
-  private async request<T>(method: "get" | "post", url: string, data?: any): Promise<{ ok: true; data: T } | { ok: false; problem: GeneralApiProblem }> {
+  private async request<T>(
+    method: "get" | "post",
+    url: string,
+    data?: unknown,
+    retry = true,
+  ): Promise<{ ok: true; data: T } | { ok: false; problem: GeneralApiProblem }> {
+    const authorization = this.axios.defaults.headers.common.Authorization
     try {
-      const response = method === "get"
-        ? await this.axios.get<T>(url)
-        : await this.axios.post<T>(url, data)
+      const response = method === "get" ? await this.axios.get<T>(url) : await this.axios.post<T>(url, data)
       return { ok: true, data: response.data }
     } catch (e) {
+      // Only replay requests explicitly rejected by bearer middleware, never ambiguous writes.
+      if (
+        retry &&
+        typeof authorization === "string" &&
+        axios.isAxiosError(e) &&
+        e.response?.headers["www-authenticate"]?.includes("invalid_token") &&
+        (await this.renewSession?.(authorization))
+      ) {
+        return this.request<T>(method, url, data, false)
+      }
       const problem = getGeneralApiProblem(e as AxiosError)
       return { ok: false, problem }
     }
@@ -54,7 +73,11 @@ export class Api {
   async login(username: string, password: string): Promise<any> {
     const result = await this.request("post", "/account/login", { username, password })
     if (result.ok) return result.data
-    throw new Error("Invalid username or password")
+    throw new Error(
+      result.problem.kind === "forbidden"
+        ? "Invalid username or password"
+        : "Couldn’t connect. Please try again.",
+    )
   }
 
   async isUsernameAvailable(username: string): Promise<any> {
@@ -75,37 +98,36 @@ export class Api {
     throw new Error("Error sending password reset")
   }
 
-  async validateToken(token: string | undefined): Promise<any> {
-    const result = await this.request("post", "/account/validate-token", { token })
-    if (result.ok) return result.data
-    throw new Error(`Error validating token`)
+  validateToken(token: string) {
+    return this.request("post", "/account/validate-token", { token }, false)
   }
 
-  async refreshToken(token: string | undefined): Promise<any> {
-    const result = await this.request("post", "/account/refresh-token", { refreshToken: token })
-    if (result.ok) return result.data
-    throw new Error(`Error refreshing token`)
+  refreshToken(refreshToken: string) {
+    return this.request<{ user: Session }>("post", "/account/refresh-token", { refreshToken }, false)
   }
 
   async searchGroupsByName(groupName: string): Promise<{ kind: "ok"; groups: Group[] } | GeneralApiProblem> {
-    const result = await this.request<ApiGroupsResponse>("get", `/groups/${groupName}`)
+    const result = await this.request<ApiGroupsResponse>("get", `/groups/${encodeURIComponent(groupName)}`)
     if (!result.ok) return result.problem
-    try {
-      const groups: Group[] = result.data?.groups ?? []
-      return { kind: "ok", groups }
-    } catch (e) {
-      if (__DEV__ && e instanceof Error) console.error(`Bad data: ${e.message}\n${result.data}`, e.stack)
-      return { kind: "bad-data" }
-    }
+    return { kind: "ok", groups: result.data?.groups ?? [] }
   }
 
-  async createGroup(groupName: string, passcode: string): Promise<{ kind: "ok"; group: Group | undefined } | GeneralApiProblem> {
-    const result = await this.request<ApiGroupResponse>("post", `/create-group`, { name: groupName, passcode })
+  async createGroup(
+    groupName: string,
+    passcode: string,
+  ): Promise<{ kind: "ok"; group: Group | undefined } | GeneralApiProblem> {
+    const result = await this.request<ApiGroupResponse>("post", `/create-group`, {
+      name: groupName,
+      passcode,
+    })
     if (!result.ok) return result.problem
     return { kind: "ok", group: result.data?.group }
   }
 
-  async joinGroup(groupId: number, passcode: string): Promise<{ kind: "ok"; group: Group | undefined } | GeneralApiProblem> {
+  async joinGroup(
+    groupId: number,
+    passcode: string,
+  ): Promise<{ kind: "ok"; group: Group | undefined } | GeneralApiProblem> {
     const result = await this.request<ApiGroupResponse>("post", `/join-group`, { groupId, passcode })
     if (!result.ok) return result.problem
     return { kind: "ok", group: result.data?.group }
@@ -114,14 +136,8 @@ export class Api {
   async getProfile(): Promise<{ kind: "ok"; profile: User } | GeneralApiProblem> {
     const result = await this.request<User>("get", `/profile`)
     if (!result.ok) return result.problem
-    try {
-      const rawData = result.data
-      if (rawData && "user_id" in rawData) return { kind: "ok", profile: rawData }
-      throw new Error("user_id is missing in the response data")
-    } catch (e) {
-      if (__DEV__ && e instanceof Error) console.error(`Bad data: ${e.message}\n${result.data}`, e.stack)
-      return { kind: "bad-data" }
-    }
+    if (!result.data?.user_id) return { kind: "bad-data" }
+    return { kind: "ok", profile: result.data }
   }
 
   async updateLoadTime(loadTime: number): Promise<{ kind: "ok" } | GeneralApiProblem> {
@@ -130,13 +146,14 @@ export class Api {
     return { kind: "ok" }
   }
 
-  async updatePreference(preference_id: number, start_time: string, end_time: string): Promise<{ kind: "ok" } | GeneralApiProblem> {
-    const result = await this.request<ApiGenericResponse>("post", `/update-preference`, { preference_id, start_time, end_time })
-    if (!result.ok) return result.problem
-    return { kind: "ok" }
+  async saveHours(days: string[], start: string, end: string, enabled: boolean) {
+    const result = await this.request("post", "/preferences", { days, start, end, enabled })
+    return result.ok
   }
 
-  async getGroupDetails(groupId: number | undefined): Promise<{ kind: "ok"; group: Group | undefined } | GeneralApiProblem> {
+  async getGroupDetails(
+    groupId: number | undefined,
+  ): Promise<{ kind: "ok"; group: Group | undefined } | GeneralApiProblem> {
     const result = await this.request<ApiGroupResponse>("get", `/group-details/${groupId}`)
     if (!result.ok) return result.problem
     return { kind: "ok", group: result.data?.group }
@@ -161,15 +178,46 @@ export class Api {
   }
 
   async getLoadsHome(): Promise<{ kind: "ok"; days: GroupDay[] | undefined } | GeneralApiProblem> {
-    const result = await this.request<ApiLoadsResponse>("get", `/group-loads`)
+    const result = await this.request<ApiLoadsResponse>(
+      "get",
+      `/group-loads?timeZone=${encodeURIComponent(deviceZone())}`,
+    )
     if (!result.ok) return result.problem
     return { kind: "ok", days: result.data?.days }
   }
 
-  async schedule(loads: any[], urgent: boolean): Promise<{ kind: "ok"; status: "success" | "partial"; failedLoads?: string[] } | GeneralApiProblem> {
-    const result = await this.request<ApiScheduleResponse>("post", `/schedule`, { loads, urgent })
+  async getScheduleSlots(count: number, loadId?: number) {
+    const result = await this.request<{ slots: ScheduleSlot[] }>("post", "/schedule/slots", {
+      count,
+      loadId,
+      timeZone: deviceZone(),
+    })
+    return result.ok ? result.data.slots : null
+  }
+
+  async schedule(
+    loads: { type: string }[],
+    urgent: boolean,
+    startTime?: string,
+  ): Promise<({ kind: "ok" } & ApiScheduleResponse) | GeneralApiProblem> {
+    const result = await this.request<ApiScheduleResponse>("post", `/schedule`, {
+      loads,
+      urgent,
+      startTime,
+      timeZone: deviceZone(),
+    })
     if (!result.ok) return result.problem
-    return { kind: "ok", status: result.data.status, failedLoads: result.data.failedLoads }
+    return { kind: "ok", ...result.data }
+  }
+
+  async reschedule(loadId: number, previousStart: string, startTime: string) {
+    const result = await this.request<ApiGenericResponse>("post", "/reschedule", {
+      loadId,
+      previousStart,
+      startTime,
+      timeZone: deviceZone(),
+    })
+    return result.ok ? result.data.status : "error"
   }
 
   async deleteLoad(loadId: number): Promise<{ kind: "ok" } | GeneralApiProblem> {
@@ -179,8 +227,18 @@ export class Api {
     return { kind: "ok" }
   }
 
-  async editGroup(groupName: string, slogan: string, avatar_id: number, passcode: string | undefined): Promise<{ kind: "ok" } | GeneralApiProblem> {
-    const result = await this.request<ApiGenericResponse>("post", `/edit-group`, { name: groupName, slogan, avatar_id, passcode })
+  async editGroup(
+    groupName: string,
+    slogan: string,
+    avatar_id: number,
+    passcode: string | undefined,
+  ): Promise<{ kind: "ok" } | GeneralApiProblem> {
+    const result = await this.request<ApiGenericResponse>("post", `/edit-group`, {
+      name: groupName,
+      slogan,
+      avatar_id,
+      passcode,
+    })
     if (!result.ok) return result.problem
     return { kind: "ok" }
   }
@@ -197,8 +255,16 @@ export class Api {
     return { kind: "ok" }
   }
 
-  async editProfile(email: string, password: string, avatar_id: number): Promise<{ kind: "ok" } | GeneralApiProblem> {
-    const result = await this.request<ApiGenericResponse>("post", `/edit-profile`, { password: password || undefined, email: email || undefined, avatar: avatar_id || undefined })
+  async editProfile(
+    email: string,
+    password: string,
+    avatar_id: number,
+  ): Promise<{ kind: "ok" } | GeneralApiProblem> {
+    const result = await this.request<ApiGenericResponse>("post", `/edit-profile`, {
+      password: password || undefined,
+      email: email || undefined,
+      avatar: avatar_id || undefined,
+    })
     if (!result.ok) return result.problem
     return { kind: "ok" }
   }
@@ -215,8 +281,17 @@ export class Api {
     return { kind: "ok", inviteCode: result.data.inviteCode }
   }
 
-  async joinGroupByInvite(inviteCode: string, passcode?: string): Promise<{ kind: "ok"; group?: Group; requiresPasscode?: boolean; groupId?: number; groupName?: string } | GeneralApiProblem> {
-    const result = await this.request<ApiJoinByInviteResponse>("post", `/join-group-by-invite`, { inviteCode, passcode })
+  async joinGroupByInvite(
+    inviteCode: string,
+    passcode?: string,
+  ): Promise<
+    | { kind: "ok"; group?: Group; requiresPasscode?: boolean; groupId?: number; groupName?: string }
+    | GeneralApiProblem
+  > {
+    const result = await this.request<ApiJoinByInviteResponse>("post", `/join-group-by-invite`, {
+      inviteCode,
+      passcode,
+    })
     if (!result.ok) return result.problem
     return { kind: "ok", ...result.data }
   }

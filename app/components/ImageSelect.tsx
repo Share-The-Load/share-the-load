@@ -9,7 +9,7 @@ import {
   ViewStyle,
 } from "react-native"
 
-import { colors, spacing, typography } from "app/theme"
+import { themedStyles, spacing, typography } from "app/theme"
 import { Text } from "app/components/Text"
 import { getLoadImage } from "app/constants/images"
 
@@ -26,6 +26,8 @@ export interface ImageSelectProps extends TouchableOpacityProps {
  * Describe your component here
  */
 export const ImageSelect = function ImageSelect(props: ImageSelectProps) {
+  const { $text } = useStyles()
+
   const { style, label, onPress } = props
   const $styles = [$container, style]
 
@@ -50,8 +52,11 @@ const $imageStyle: StyleProp<ImageStyle> = {
   height: 80,
 }
 
-const $text: TextStyle = {
-  fontFamily: typography.primary.normal,
-  fontSize: 14,
-  color: colors.palette.secondary500,
-}
+const useStyles = themedStyles((colors) => {
+  const $text: TextStyle = {
+    fontFamily: typography.primary.normal,
+    fontSize: 14,
+    color: colors.palette.secondary500,
+  }
+  return { $text }
+})

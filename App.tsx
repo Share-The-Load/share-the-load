@@ -5,7 +5,7 @@ import * as SplashScreen from "expo-splash-screen"
 SplashScreen.preventAutoHideAsync()
 
 function ShareTheLoadApp() {
-  return <App hideSplashScreen={SplashScreen.hideAsync} />
+  return <App />
 }
 
 export default ShareTheLoadApp

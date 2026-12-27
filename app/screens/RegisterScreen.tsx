@@ -10,13 +10,28 @@ import Animated, {
 import { AppStackScreenProps } from "app/navigators"
 import { Button, Icon, Screen, Text, TextField, TextFieldAccessoryProps } from "app/components"
 import { FloatingBubbles } from "app/components/FloatingBubbles"
-import { spacing, colors } from "app/theme"
+import { spacing, useColors, themedStyles } from "app/theme"
 
 const welcomeLogo = require("../../assets/images/logo.png")
 
 interface RegisterScreenProps extends AppStackScreenProps<"Register"> {}
 
 export const RegisterScreen: FC<RegisterScreenProps> = function RegisterScreen(_props) {
+  const colors = useColors()
+
+  const {
+    $outerContainer,
+    $formContainer,
+    $heading,
+    $subheading,
+    $primaryButton,
+    $primaryButtonText,
+    $dividerLine,
+    $dividerText,
+    $secondaryButton,
+    $secondaryButtonText,
+  } = useStyles()
+
   const registerPasswordInput = useRef<TextInput>(null)
 
   const [registerEmail, setRegisterEmail] = useState("")
@@ -32,14 +47,8 @@ export const RegisterScreen: FC<RegisterScreenProps> = function RegisterScreen(_
 
   useEffect(() => {
     logoOpacity.value = withTiming(1, { duration: 600, easing: Easing.out(Easing.cubic) })
-    formOpacity.value = withDelay(
-      300,
-      withTiming(1, { duration: 600, easing: Easing.out(Easing.cubic) }),
-    )
-    formTranslateY.value = withDelay(
-      300,
-      withTiming(0, { duration: 600, easing: Easing.out(Easing.cubic) }),
-    )
+    formOpacity.value = withDelay(300, withTiming(1, { duration: 600, easing: Easing.out(Easing.cubic) }))
+    formTranslateY.value = withDelay(300, withTiming(0, { duration: 600, easing: Easing.out(Easing.cubic) }))
 
     return () => {
       setRegisterEmail("")
@@ -110,15 +119,16 @@ export const RegisterScreen: FC<RegisterScreenProps> = function RegisterScreen(_
         style={$screen}
       >
         <Animated.View style={[$logoContainer, logoStyle]}>
-          <Image style={$welcomeLogo} source={welcomeLogo} resizeMode="contain" />
+          <Image
+            style={$welcomeLogo}
+            source={colors.dark ? require("../../assets/images/logo_white.png") : welcomeLogo}
+            resizeMode="contain"
+          />
         </Animated.View>
 
         <Animated.View style={[$formContainer, formStyle]}>
           <Text testID="register-heading" text="Create Account" preset="heading" style={$heading} />
-          <Text
-            text="The start of a beautiful laundry relationship"
-            style={$subheading}
-          />
+          <Text text="The start of a beautiful laundry relationship" style={$subheading} />
 
           <TextField
             value={registerEmail}
@@ -181,11 +191,6 @@ export const RegisterScreen: FC<RegisterScreenProps> = function RegisterScreen(_
   )
 }
 
-const $outerContainer: ViewStyle = {
-  flex: 1,
-  backgroundColor: colors.palette.neutral100,
-}
-
 const $screen: ViewStyle = {
   backgroundColor: "transparent",
 }
@@ -206,46 +211,8 @@ const $welcomeLogo: ImageStyle = {
   width: 180,
 }
 
-const $formContainer: ViewStyle = {
-  backgroundColor: "rgba(255, 255, 255, 0.92)",
-  borderRadius: 20,
-  paddingHorizontal: spacing.lg,
-  paddingVertical: spacing.xl,
-  shadowColor: colors.palette.primary800,
-  shadowOffset: { width: 0, height: 4 },
-  shadowOpacity: 0.08,
-  shadowRadius: 20,
-  elevation: 8,
-}
-
-const $heading: TextStyle = {
-  marginBottom: spacing.xxs,
-  color: colors.palette.primary800,
-  fontSize: 30,
-  lineHeight: 38,
-}
-
-const $subheading: TextStyle = {
-  marginBottom: spacing.lg,
-  color: colors.palette.accent500,
-  fontSize: 16,
-  lineHeight: 22,
-}
-
 const $textField: ViewStyle = {
   marginBottom: spacing.md,
-}
-
-const $primaryButton: ViewStyle = {
-  marginTop: spacing.md,
-  borderRadius: 14,
-  minHeight: 52,
-  backgroundColor: colors.palette.primary600,
-}
-
-const $primaryButtonText: TextStyle = {
-  fontSize: 17,
-  color: colors.palette.neutral100,
 }
 
 const $divider: ViewStyle = {
@@ -254,27 +221,84 @@ const $divider: ViewStyle = {
   marginVertical: spacing.lg,
 }
 
-const $dividerLine: ViewStyle = {
-  flex: 1,
-  height: 1,
-  backgroundColor: colors.palette.neutral300,
-}
+const useStyles = themedStyles((colors) => {
+  const $outerContainer: ViewStyle = {
+    flex: 1,
+    backgroundColor: colors.palette.neutral100,
+  }
 
-const $dividerText: TextStyle = {
-  marginHorizontal: spacing.sm,
-  color: colors.palette.neutral400,
-  fontSize: 14,
-}
+  const $formContainer: ViewStyle = {
+    backgroundColor: colors.panel,
+    borderRadius: 20,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.xl,
+    shadowColor: colors.palette.primary800,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 20,
+    elevation: 8,
+  }
 
-const $secondaryButton: ViewStyle = {
-  borderRadius: 14,
-  minHeight: 52,
-  borderColor: colors.palette.primary500,
-  borderWidth: 1.5,
-  backgroundColor: "transparent",
-}
+  const $heading: TextStyle = {
+    marginBottom: spacing.xxs,
+    color: colors.palette.primary800,
+    fontSize: 30,
+    lineHeight: 38,
+  }
 
-const $secondaryButtonText: TextStyle = {
-  fontSize: 17,
-  color: colors.palette.primary700,
-}
+  const $subheading: TextStyle = {
+    marginBottom: spacing.lg,
+    color: colors.palette.accent500,
+    fontSize: 16,
+    lineHeight: 22,
+  }
+
+  const $primaryButton: ViewStyle = {
+    marginTop: spacing.md,
+    borderRadius: 14,
+    minHeight: 52,
+    backgroundColor: colors.action,
+  }
+
+  const $primaryButtonText: TextStyle = {
+    fontSize: 17,
+    color: colors.onAction,
+  }
+
+  const $dividerLine: ViewStyle = {
+    flex: 1,
+    height: 1,
+    backgroundColor: colors.palette.neutral300,
+  }
+
+  const $dividerText: TextStyle = {
+    marginHorizontal: spacing.sm,
+    color: colors.palette.neutral400,
+    fontSize: 14,
+  }
+
+  const $secondaryButton: ViewStyle = {
+    borderRadius: 14,
+    minHeight: 52,
+    borderColor: colors.palette.primary500,
+    borderWidth: 1.5,
+    backgroundColor: "transparent",
+  }
+
+  const $secondaryButtonText: TextStyle = {
+    fontSize: 17,
+    color: colors.palette.primary700,
+  }
+  return {
+    $outerContainer,
+    $formContainer,
+    $heading,
+    $subheading,
+    $primaryButton,
+    $primaryButtonText,
+    $dividerLine,
+    $dividerText,
+    $secondaryButton,
+    $secondaryButtonText,
+  }
+})

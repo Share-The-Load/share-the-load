@@ -1,7 +1,6 @@
 import { createMMKV } from "react-native-mmkv"
 
 export const mmkvStorage = createMMKV()
-console.log("[mmkv] instance:", typeof mmkvStorage, mmkvStorage != null, Object.keys(mmkvStorage || {}))
 
 export function loadString(key: string): string | null {
   try {
@@ -41,11 +40,11 @@ export function save(key: string, value: unknown): boolean {
 export function remove(key: string): void {
   try {
     mmkvStorage.remove(key)
-  } catch { }
+  } catch {}
 }
 
 export function clear(): void {
   try {
     mmkvStorage.clearAll()
-  } catch { }
+  } catch {}
 }

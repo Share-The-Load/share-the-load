@@ -1,10 +1,6 @@
 import { useState, useEffect, useRef } from "react"
 import { BackHandler, Platform } from "react-native"
-import {
-  NavigationState,
-  PartialState,
-  createNavigationContainerRef,
-} from "@react-navigation/native"
+import { NavigationState, PartialState, createNavigationContainerRef } from "@react-navigation/native"
 import Config from "../config"
 import type { PersistNavigationConfig } from "../config/config.base"
 import { useIsMounted } from "../utils/useIsMounted"
@@ -23,8 +19,6 @@ export function getActiveRouteName(state: NavigationState | PartialState<Navigat
 }
 
 export function useBackButtonHandler(canExit: (routeName: string) => boolean) {
-  if (Platform.OS !== "android") return
-
   const canExitRef = useRef(canExit)
 
   useEffect(() => {
@@ -32,6 +26,7 @@ export function useBackButtonHandler(canExit: (routeName: string) => boolean) {
   }, [canExit])
 
   useEffect(() => {
+    if (Platform.OS !== "android") return
     const onBackPress = () => {
       if (!navigationRef.isReady()) return false
 
@@ -63,8 +58,7 @@ function navigationRestoredDefaultState(persistNavigation: PersistNavigationConf
 }
 
 export function useNavigationPersistence(storage: Storage, persistenceKey: string) {
-  const [initialNavigationState, setInitialNavigationState] =
-    useState<NavigationProps["initialState"]>()
+  const [initialNavigationState, setInitialNavigationState] = useState<NavigationProps["initialState"]>()
   const isMounted = useIsMounted()
 
   const initNavState = navigationRestoredDefaultState(Config.persistNavigation)
@@ -84,7 +78,12 @@ export function useNavigationPersistence(storage: Storage, persistenceKey: strin
       }
 
       routeNameRef.current = currentRouteName as keyof AppStackParamList
-      storage.save(persistenceKey, state)
+      if (!initNavState && currentRouteName !== "OnboardingFlow") {
+        storage.save(
+          persistenceKey,
+          JSON.parse(JSON.stringify(state, (key, value) => (key === "password" ? undefined : value))),
+        )
+      }
     }
   }
 
@@ -120,9 +119,7 @@ export function goBack() {
   }
 }
 
-export function resetRoot(
-  state: Parameters<typeof navigationRef.resetRoot>[0] = { index: 0, routes: [] },
-) {
+export function resetRoot(state: Parameters<typeof navigationRef.resetRoot>[0] = { index: 0, routes: [] }) {
   if (navigationRef.isReady()) {
     navigationRef.resetRoot(state)
   }

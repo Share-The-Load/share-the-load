@@ -1,10 +1,10 @@
 import React from "react"
 import { StyleProp, Text as RNText, TextProps as RNTextProps, TextStyle } from "react-native"
-import { colors, typography } from "../theme"
+import { themedStyles, typography } from "../theme"
 
 type Sizes = keyof typeof $sizeStyles
 type Weights = keyof typeof typography.primary
-type Presets = keyof typeof $presets
+type Presets = keyof ReturnType<typeof useStyles>["$presets"]
 
 export interface TextProps extends RNTextProps {
   text?: string
@@ -16,6 +16,8 @@ export interface TextProps extends RNTextProps {
 }
 
 export function Text(props: TextProps) {
+  const { $presets } = useStyles()
+
   const { weight, size, text, children, style: $styleOverride, ...rest } = props
 
   const content = text || children
@@ -49,22 +51,21 @@ const $fontWeightStyles = Object.entries(typography.primary).reduce((acc, [weigh
   return { ...acc, [weight]: { fontFamily } }
 }, {}) as Record<Weights, TextStyle>
 
-const $baseStyle: StyleProp<TextStyle> = [
-  $sizeStyles.sm,
-  $fontWeightStyles.normal,
-  { color: colors.text },
-]
+const useStyles = themedStyles((colors) => {
+  const $baseStyle: StyleProp<TextStyle> = [$sizeStyles.sm, $fontWeightStyles.normal, { color: colors.text }]
 
-const $presets = {
-  default: $baseStyle,
-  bold: [$baseStyle, $fontWeightStyles.bold] as StyleProp<TextStyle>,
-  heading: [$baseStyle, $sizeStyles.xxl, $fontWeightStyles.bold] as StyleProp<TextStyle>,
-  subheading: [
-    $baseStyle,
-    $sizeStyles.lg,
-    $fontWeightStyles.medium,
-    { color: colors.palette.accent700 },
-  ] as StyleProp<TextStyle>,
-  formLabel: [$baseStyle, $fontWeightStyles.medium] as StyleProp<TextStyle>,
-  formHelper: [$baseStyle, $sizeStyles.sm, $fontWeightStyles.normal] as StyleProp<TextStyle>,
-}
+  const $presets = {
+    default: $baseStyle,
+    bold: [$baseStyle, $fontWeightStyles.bold] as StyleProp<TextStyle>,
+    heading: [$baseStyle, $sizeStyles.xxl, $fontWeightStyles.bold] as StyleProp<TextStyle>,
+    subheading: [
+      $baseStyle,
+      $sizeStyles.lg,
+      $fontWeightStyles.medium,
+      { color: colors.palette.accent700 },
+    ] as StyleProp<TextStyle>,
+    formLabel: [$baseStyle, $fontWeightStyles.medium] as StyleProp<TextStyle>,
+    formHelper: [$baseStyle, $sizeStyles.sm, $fontWeightStyles.normal] as StyleProp<TextStyle>,
+  }
+  return { $baseStyle, $presets }
+})

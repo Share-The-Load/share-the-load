@@ -1,10 +1,24 @@
+export interface Session {
+  userId: number
+  groupId: number | null
+  onboardingComplete: boolean
+  token: string
+  refreshToken: string
+}
+
 export interface ApiGenericResponse {
   status: string
   message: string
 }
 
+export interface ScheduleSlot {
+  start_time: string
+  end_time: string
+}
+
 export interface ApiScheduleResponse {
   status: "success" | "partial"
+  bookings?: (ScheduleSlot & { load_type: string })[]
   scheduledLoads?: string[]
   failedLoads?: string[]
 }

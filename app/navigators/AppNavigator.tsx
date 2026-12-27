@@ -1,9 +1,4 @@
-import {
-  DarkTheme,
-  DefaultTheme,
-  NavigationContainer,
-  NavigatorScreenParams,
-} from "@react-navigation/native"
+import { DarkTheme, DefaultTheme, NavigationContainer, NavigatorScreenParams } from "@react-navigation/native"
 import { createNativeStackNavigator, NativeStackScreenProps } from "@react-navigation/native-stack"
 import React from "react"
 import { useColorScheme } from "react-native"
@@ -11,7 +6,7 @@ import * as Screens from "app/screens"
 import Config from "../config"
 import { useAuthStore } from "../store"
 import { navigationRef, useBackButtonHandler } from "./navigationUtilities"
-import { colors } from "app/theme"
+import { useColors } from "app/theme"
 import { MainNavigator, MainNavigatorParamList } from "./MainNavigator"
 
 export type AppStackParamList = {
@@ -37,6 +32,8 @@ export type AppStackScreenProps<T extends keyof AppStackParamList> = NativeStack
 const Stack = createNativeStackNavigator<AppStackParamList>()
 
 function AppStack() {
+  const colors = useColors()
+
   const isAuthenticated = useAuthStore((s) => !!s.authToken)
   const hasGroup = useAuthStore((s) => !!s.userGroupId)
   const onboardingComplete = useAuthStore((s) => s.onboardingComplete)
@@ -84,8 +81,7 @@ function AppStack() {
   )
 }
 
-export interface NavigationProps
-  extends Partial<React.ComponentProps<typeof NavigationContainer>> {}
+export interface NavigationProps extends Partial<React.ComponentProps<typeof NavigationContainer>> {}
 
 export const AppNavigator = function AppNavigator(props: NavigationProps) {
   const colorScheme = useColorScheme()

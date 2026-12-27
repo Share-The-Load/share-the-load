@@ -1,17 +1,19 @@
 import { create } from "zustand"
+import type { Load } from "app/services/api"
 
 interface ScheduleStore {
   isScheduling: boolean
-  openScheduler: () => void
+  editing?: Load
+  revision: number
+  openScheduler: (load?: Load) => void
   closeScheduler: () => void
-  onScheduleComplete: (() => void) | null
-  setOnScheduleComplete: (cb: (() => void) | null) => void
+  refresh: () => void
 }
 
 export const useScheduleStore = create<ScheduleStore>((set) => ({
   isScheduling: false,
-  openScheduler: () => set({ isScheduling: true }),
-  closeScheduler: () => set({ isScheduling: false }),
-  onScheduleComplete: null,
-  setOnScheduleComplete: (cb) => set({ onScheduleComplete: cb }),
+  revision: 0,
+  openScheduler: (editing) => set({ isScheduling: true, editing }),
+  closeScheduler: () => set({ isScheduling: false, editing: undefined }),
+  refresh: () => set((state) => ({ revision: state.revision + 1 })),
 }))

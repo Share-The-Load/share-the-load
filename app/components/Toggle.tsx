@@ -14,11 +14,9 @@ import {
   ViewStyle,
 } from "react-native"
 import Animated, { useAnimatedStyle, withTiming } from "react-native-reanimated"
-import { colors, spacing } from "../theme"
+import { useColors, spacing } from "../theme"
 import { iconRegistry, IconTypes } from "./Icon"
 import { Text, TextProps } from "./Text"
-
-
 
 type Variants = "checkbox" | "switch" | "radio"
 
@@ -143,6 +141,8 @@ interface ToggleInputProps {
  * - [Documentation and Examples](https://github.com/infinitered/ignite/blob/master/docs/Components-Toggle.md)
  */
 export function Toggle(props: ToggleProps) {
+  const colors = useColors()
+
   const {
     variant = "checkbox",
     editable = true,
@@ -171,11 +171,7 @@ export function Toggle(props: ToggleProps) {
 
   const $containerStyles = [$containerStyleOverride]
   const $inputWrapperStyles = [$inputWrapper, $inputWrapperStyleOverride]
-  const $helperStyles = [
-    $helper,
-    status === "error" && { color: colors.error },
-    HelperTextProps?.style,
-  ]
+  const $helperStyles = [$helper, status === "error" && { color: colors.error }, HelperTextProps?.style]
 
   function handlePress(e: GestureResponderEvent) {
     if (disabled) return
@@ -209,14 +205,7 @@ export function Toggle(props: ToggleProps) {
         {labelPosition === "right" && <FieldLabel {...props} labelPosition={labelPosition} />}
       </View>
 
-      {!!helper && (
-        <Text
-          preset="formHelper"
-          text={helper}
-          {...HelperTextProps}
-          style={$helperStyles}
-        />
-      )}
+      {!!helper && <Text preset="formHelper" text={helper} {...HelperTextProps} style={$helperStyles} />}
     </Wrapper>
   )
 }
@@ -228,6 +217,8 @@ const ToggleInputs: Record<Variants, FC<ToggleInputProps>> = {
 }
 
 function Checkbox(props: ToggleInputProps) {
+  const colors = useColors()
+
   const {
     on,
     status,
@@ -281,11 +272,7 @@ function Checkbox(props: ToggleInputProps) {
       >
         <Image
           source={checkboxIcon ? iconRegistry[checkboxIcon] : iconRegistry.check}
-          style={[
-            $checkboxDetail,
-            !!iconTintColor && { tintColor: iconTintColor },
-            $detailStyleOverride,
-          ]}
+          style={[$checkboxDetail, !!iconTintColor && { tintColor: iconTintColor }, $detailStyleOverride]}
         />
       </Animated.View>
     </View>
@@ -293,6 +280,8 @@ function Checkbox(props: ToggleInputProps) {
 }
 
 function Radio(props: ToggleInputProps) {
+  const colors = useColors()
+
   const {
     on,
     status,
@@ -343,15 +332,15 @@ function Radio(props: ToggleInputProps) {
           useAnimatedStyle(() => ({ opacity: withTiming(on ? 1 : 0) }), [on]),
         ]}
       >
-        <View
-          style={[$radioDetail, { backgroundColor: dotBackgroundColor }, $detailStyleOverride]}
-        />
+        <View style={[$radioDetail, { backgroundColor: dotBackgroundColor }, $detailStyleOverride]} />
       </Animated.View>
     </View>
   )
 }
 
 function Switch(props: ToggleInputProps) {
+  const colors = useColors()
+
   const {
     on,
     status,
@@ -421,13 +410,7 @@ function Switch(props: ToggleInputProps) {
   }, [on, knobWidth])
 
   return (
-    <View
-      style={[
-        $inputOuterVariants.switch,
-        { backgroundColor: offBackgroundColor },
-        $outerStyleOverride,
-      ]}
-    >
+    <View style={[$inputOuterVariants.switch, { backgroundColor: offBackgroundColor }, $outerStyleOverride]}>
       <Animated.View
         style={[
           $switchInner,
@@ -454,6 +437,8 @@ function Switch(props: ToggleInputProps) {
 }
 
 function SwitchAccessibilityLabel(props: ToggleInputProps & { role: "on" | "off" }) {
+  const colors = useColors()
+
   const { on, disabled, status, switchAccessibilityMode, role, innerStyle, detailStyle } = props
 
   if (!switchAccessibilityMode) return null
@@ -497,13 +482,9 @@ function SwitchAccessibilityLabel(props: ToggleInputProps & { role: "on" | "off"
 }
 
 function FieldLabel(props: BaseToggleProps) {
-  const {
-    status,
-    label,
-    LabelTextProps,
-    labelPosition,
-    labelStyle: $labelStyleOverride,
-  } = props
+  const colors = useColors()
+
+  const { status, label, LabelTextProps, labelPosition, labelStyle: $labelStyleOverride } = props
 
   if (!label && !LabelTextProps?.children) return null
 
@@ -516,14 +497,7 @@ function FieldLabel(props: BaseToggleProps) {
     LabelTextProps?.style,
   ]
 
-  return (
-    <Text
-      preset="formLabel"
-      text={label}
-      {...LabelTextProps}
-      style={$labelStyle}
-    />
-  )
+  return <Text preset="formLabel" text={label} {...LabelTextProps} style={$labelStyle} />
 }
 
 const $inputWrapper: ViewStyle = {
@@ -581,7 +555,7 @@ const $switchInner: ViewStyle = {
   width: "100%",
   height: "100%",
   alignItems: "center",
-  borderColor: colors.transparent,
+  borderColor: "transparent",
   overflow: "hidden",
   position: "absolute",
   paddingStart: 4,

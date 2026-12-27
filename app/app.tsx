@@ -1,38 +1,30 @@
 import { useFonts } from "expo-font";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import {
-  initialWindowMetrics,
-  SafeAreaProvider,
-} from "react-native-safe-area-context";
+import { initialWindowMetrics, SafeAreaProvider } from "react-native-safe-area-context";
 import { AppNavigator, useNavigationPersistence } from "./navigators";
 import { ErrorBoundary } from "./screens/ErrorScreen/ErrorBoundary";
 import * as storage from "./utils/storage";
-import { colors, customFontsToLoad, spacing } from "./theme";
+import { useColors, themedStyles, customFontsToLoad, spacing } from "./theme";
 import Config from "./config";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import {
-  Alert,
-  Modal,
-  Pressable,
-  TextInput,
-  TextStyle,
-  View,
-  ViewStyle,
-} from "react-native";
+import { Alert, Modal, Pressable, TextInput, TextStyle, View, ViewStyle } from "react-native";
 import { Text } from "./components";
 import * as Linking from "expo-linking";
-import { useAuthStore } from "./store";
+import { syncReminders } from "./services/reminders";
+import { useAuthStore, useScheduleStore } from "./store";
 import { api } from "./services/api";
 import { AnimatedSplashScreen } from "./components/AnimatedSplashScreen";
 
-export const NAVIGATION_PERSISTENCE_KEY = "NAVIGATION_STATE";
+// Older versions could persist onboarding credentials with the route.
+storage.remove("NAVIGATION_STATE");
+const NAVIGATION_PERSISTENCE_KEY = "NAVIGATION_STATE_V2";
 
-interface AppProps {
-  hideSplashScreen: () => Promise<boolean | void>;
-}
+function App() {
+  const colors = useColors();
 
-function App(props: AppProps) {
-  const { hideSplashScreen } = props;
+  const { $modalCard, $modalMessage, $modalInput, $modalButtonTextCancel, $modalButtonTextJoin } =
+    useStyles();
+
   const {
     initialNavigationState,
     onNavigationStateChange,
@@ -48,6 +40,13 @@ function App(props: AppProps) {
 
   const [areFontsLoaded] = useFonts(customFontsToLoad);
   const [isReady, setIsReady] = useState(false);
+
+  useEffect(() => {
+    if (!authToken || !userGroupId) {
+      syncReminders(undefined, []);
+      useScheduleStore.getState().closeScheduler();
+    }
+  }, [authToken, userGroupId]);
 
   // Passcode prompt modal state
   const [passcodeModalVisible, setPasscodeModalVisible] = useState(false);
@@ -150,22 +149,15 @@ function App(props: AppProps) {
   }, [authToken, pendingInviteCode, userGroupId]);
 
   useEffect(() => {
-    (async () => {
-      await validateAndRefreshToken();
-      setIsReady(true);
-      setTimeout(hideSplashScreen, 500);
-    })();
-  }, []);
+    // Validation installs the saved bearer header before its first await.
+    void validateAndRefreshToken();
+    setIsReady(true);
+  }, [validateAndRefreshToken]);
 
   if (!isReady || !isNavigationStateRestored || !areFontsLoaded) return null;
 
-  const isBootstrapped =
-    isNavigationStateRestored &&
-    (areFontsLoaded || !!areFontsLoaded) &&
-    isReady;
-
   return (
-    <AnimatedSplashScreen isReady={isBootstrapped}>
+    <AnimatedSplashScreen>
       <SafeAreaProvider initialMetrics={initialWindowMetrics}>
         <ErrorBoundary catchErrors={Config.catchErrors}>
           <GestureHandlerRootView style={$container}>
@@ -229,34 +221,9 @@ const $modalOverlay: ViewStyle = {
   padding: spacing.lg,
 };
 
-const $modalCard: ViewStyle = {
-  backgroundColor: colors.palette.neutral100,
-  borderRadius: 14,
-  padding: spacing.lg,
-  width: "100%",
-  maxWidth: 340,
-};
-
 const $modalTitle: TextStyle = {
   marginBottom: spacing.xs,
   textAlign: "center",
-};
-
-const $modalMessage: TextStyle = {
-  color: colors.textDim,
-  textAlign: "center",
-  marginBottom: spacing.md,
-  fontSize: 14,
-};
-
-const $modalInput: ViewStyle & TextStyle = {
-  borderWidth: 1,
-  borderColor: colors.separator,
-  borderRadius: 8,
-  padding: spacing.sm,
-  fontSize: 16,
-  marginBottom: spacing.md,
-  color: colors.text,
 };
 
 const $modalButtons: ViewStyle = {
@@ -270,14 +237,42 @@ const $modalButton: ViewStyle = {
   paddingHorizontal: spacing.md,
 };
 
-const $modalButtonTextCancel: TextStyle = {
-  color: colors.textDim,
-  fontSize: 16,
-  fontWeight: "600",
-};
+const useStyles = themedStyles((colors) => {
+  const $modalCard: ViewStyle = {
+    backgroundColor: colors.palette.neutral100,
+    borderRadius: 14,
+    padding: spacing.lg,
+    width: "100%",
+    maxWidth: 340,
+  };
 
-const $modalButtonTextJoin: TextStyle = {
-  color: colors.palette.primary700,
-  fontSize: 16,
-  fontWeight: "600",
-};
+  const $modalMessage: TextStyle = {
+    color: colors.textDim,
+    textAlign: "center",
+    marginBottom: spacing.md,
+    fontSize: 14,
+  };
+
+  const $modalInput: ViewStyle & TextStyle = {
+    borderWidth: 1,
+    borderColor: colors.separator,
+    borderRadius: 8,
+    padding: spacing.sm,
+    fontSize: 16,
+    marginBottom: spacing.md,
+    color: colors.text,
+  };
+
+  const $modalButtonTextCancel: TextStyle = {
+    color: colors.textDim,
+    fontSize: 16,
+    fontWeight: "600",
+  };
+
+  const $modalButtonTextJoin: TextStyle = {
+    color: colors.palette.primary700,
+    fontSize: 16,
+    fontWeight: "600",
+  };
+  return { $modalCard, $modalMessage, $modalInput, $modalButtonTextCancel, $modalButtonTextJoin };
+});

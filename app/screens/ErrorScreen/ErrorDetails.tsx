@@ -1,14 +1,7 @@
 import React, { ErrorInfo } from "react";
-import {
-  Image,
-  ImageStyle,
-  ScrollView,
-  TextStyle,
-  View,
-  ViewStyle,
-} from "react-native";
+import { Image, ImageStyle, ScrollView, TextStyle, View, ViewStyle } from "react-native";
 import { Button, Screen, Text } from "../../components";
-import { colors, spacing } from "../../theme";
+import { themedStyles, spacing } from "../../theme";
 
 const bugHeader = require("../../../assets/images/bug_header.png");
 
@@ -19,12 +12,11 @@ export interface ErrorDetailsProps {
 }
 
 export function ErrorDetails(props: ErrorDetailsProps) {
+  const { $heading, $subtitle, $errorSection, $errorContent, $errorBacktrace, $resetButton } =
+    useStyles();
+
   return (
-    <Screen
-      preset="fixed"
-      safeAreaEdges={["top", "bottom"]}
-      contentContainerStyle={$contentContainer}
-    >
+    <Screen preset="fixed" safeAreaEdges={["top", "bottom"]} contentContainerStyle={$contentContainer}>
       <View style={$topSection}>
         <Image source={bugHeader} style={$headerImage} resizeMode="cover" />
         <Text style={$heading} preset="subheading" text="Uh oh, lost a sock!" />
@@ -34,15 +26,8 @@ export function ErrorDetails(props: ErrorDetailsProps) {
         />
       </View>
 
-      <ScrollView
-        style={$errorSection}
-        contentContainerStyle={$errorSectionContentContainer}
-      >
-        <Text
-          style={$errorContent}
-          weight="bold"
-          text={`${props.error}`.trim()}
-        />
+      <ScrollView style={$errorSection} contentContainerStyle={$errorSectionContentContainer}>
+        <Text style={$errorContent} weight="bold" text={`${props.error}`.trim()} />
         <Text
           selectable
           style={$errorBacktrace}
@@ -50,12 +35,7 @@ export function ErrorDetails(props: ErrorDetailsProps) {
         />
       </ScrollView>
 
-      <Button
-        preset="reversed"
-        style={$resetButton}
-        onPress={props.onReset}
-        text="RESTART THE WASH"
-      />
+      <Button preset="reversed" style={$resetButton} onPress={props.onReset} text="RESTART THE WASH" />
     </Screen>
   );
 }
@@ -78,38 +58,41 @@ const $headerImage: ImageStyle = {
   marginBottom: spacing.md,
 };
 
-const $heading: TextStyle = {
-  color: colors.error,
-  marginBottom: spacing.xs,
-};
-
-const $subtitle: TextStyle = {
-  textAlign: "center",
-  marginBottom: spacing.sm,
-  color: colors.textDim,
-};
-
-const $errorSection: ViewStyle = {
-  flex: 2,
-  backgroundColor: colors.separator,
-  marginVertical: spacing.md,
-  borderRadius: 6,
-};
-
 const $errorSectionContentContainer: ViewStyle = {
   padding: spacing.md,
 };
 
-const $errorContent: TextStyle = {
-  color: colors.error,
-};
+const useStyles = themedStyles((colors) => {
+  const $heading: TextStyle = {
+    color: colors.error,
+    marginBottom: spacing.xs,
+  };
 
-const $errorBacktrace: TextStyle = {
-  marginTop: spacing.md,
-  color: colors.textDim,
-};
+  const $subtitle: TextStyle = {
+    textAlign: "center",
+    marginBottom: spacing.sm,
+    color: colors.textDim,
+  };
 
-const $resetButton: ViewStyle = {
-  backgroundColor: colors.error,
-  paddingHorizontal: spacing.xxl,
-};
+  const $errorSection: ViewStyle = {
+    flex: 2,
+    backgroundColor: colors.separator,
+    marginVertical: spacing.md,
+    borderRadius: 6,
+  };
+
+  const $errorContent: TextStyle = {
+    color: colors.error,
+  };
+
+  const $errorBacktrace: TextStyle = {
+    marginTop: spacing.md,
+    color: colors.textDim,
+  };
+
+  const $resetButton: ViewStyle = {
+    backgroundColor: colors.error,
+    paddingHorizontal: spacing.xxl,
+  };
+  return { $heading, $subtitle, $errorSection, $errorContent, $errorBacktrace, $resetButton };
+});

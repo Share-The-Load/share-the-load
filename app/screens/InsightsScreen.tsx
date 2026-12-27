@@ -2,7 +2,7 @@ import React, { FC, useCallback } from "react"
 import { ImageStyle, Text as RNText, TextStyle, View, ViewStyle } from "react-native"
 import { MainTabScreenProps } from "app/navigators"
 import { DataLoader, Screen, Text } from "app/components"
-import { colors, spacing } from "app/theme"
+import { themedStyles, spacing } from "app/theme"
 import { useAuthStore } from "app/store"
 import { api } from "app/services/api"
 import type { InsightsData, LoadTypeCount, MemberLoadCount } from "app/services/api/api.types"
@@ -14,9 +14,20 @@ function formatTime(minutes: number): string {
   return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`
 }
 
-export const InsightsScreen: FC<MainTabScreenProps<"Insights">> = function InsightsScreen(
-  _props,
-) {
+export const InsightsScreen: FC<MainTabScreenProps<"Insights">> = function InsightsScreen(_props) {
+  const {
+    $sectionTitle,
+    $subLabel,
+    $typeList,
+    $typeLabel,
+    $barContainer,
+    $bar,
+    $typeCount,
+    $memberCard,
+    $memberCount,
+    $memberName,
+  } = useStyles()
+
   const { distributeAuthToken } = useAuthStore()
 
   const fetchInsights = useCallback(async (): Promise<InsightsData> => {
@@ -29,20 +40,16 @@ export const InsightsScreen: FC<MainTabScreenProps<"Insights">> = function Insig
   }, [])
 
   return (
-    <DataLoader queryFn={fetchInsights} loadingMessage="Loading insights...">
+    <DataLoader refreshOnReturn queryFn={fetchInsights} loadingMessage="Loading insights...">
       {(data) => (
-        <Screen
-          preset="scroll"
-          safeAreaEdges={["top"]}
-          contentContainerStyle={$container}
-        >
+        <Screen preset="scroll" safeAreaEdges={["top"]} contentContainerStyle={$container}>
           <Text preset="heading" text="Insights" style={$heading} />
 
           {/* Your Stats */}
           <Text preset="subheading" text="Your Stats" style={$sectionTitle} />
           <View style={$statsRow}>
             <StatCard label="Total Loads" value={String(data.user.totalLoads)} />
-            <StatCard label="Time Laundering" value={formatTime(data.user.totalMinutes)} />
+            <StatCard label="Scheduled time" value={formatTime(data.user.totalMinutes)} />
           </View>
 
           {data.user.loadsByType.length > 0 && (
@@ -57,10 +64,7 @@ export const InsightsScreen: FC<MainTabScreenProps<"Insights">> = function Insig
                         style={[
                           $bar,
                           {
-                            width: `${Math.max(
-                              (item.count / Math.max(data.user.totalLoads, 1)) * 100,
-                              8,
-                            )}%`,
+                            width: `${Math.max((item.count / Math.max(data.user.totalLoads, 1)) * 100, 8)}%`,
                           },
                         ]}
                       />
@@ -76,7 +80,7 @@ export const InsightsScreen: FC<MainTabScreenProps<"Insights">> = function Insig
           <Text preset="subheading" text="Group Stats" style={$sectionTitle} />
           <View style={$statsRow}>
             <StatCard label="Total Loads" value={String(data.group.totalLoads)} />
-            <StatCard label="Time Laundering" value={formatTime(data.group.totalMinutes)} />
+            <StatCard label="Scheduled time" value={formatTime(data.group.totalMinutes)} />
           </View>
 
           {data.group.loadsByType.length > 0 && (
@@ -91,10 +95,7 @@ export const InsightsScreen: FC<MainTabScreenProps<"Insights">> = function Insig
                         style={[
                           $bar,
                           {
-                            width: `${Math.max(
-                              (item.count / Math.max(data.group.totalLoads, 1)) * 100,
-                              8,
-                            )}%`,
+                            width: `${Math.max((item.count / Math.max(data.group.totalLoads, 1)) * 100, 8)}%`,
                           },
                         ]}
                       />
@@ -117,16 +118,8 @@ export const InsightsScreen: FC<MainTabScreenProps<"Insights">> = function Insig
                       {member.count === maxCount && member.count > 0 && (
                         <RNText style={$crownIcon}>{"👑"}</RNText>
                       )}
-                      <Text
-                        text={String(member.count)}
-                        style={$memberCount}
-                        numberOfLines={1}
-                      />
-                      <Text
-                        text={member.username}
-                        style={$memberName}
-                        numberOfLines={1}
-                      />
+                      <Text text={String(member.count)} style={$memberCount} numberOfLines={1} />
+                      <Text text={member.username} style={$memberName} numberOfLines={1} />
                     </View>
                   ))
                 })()}
@@ -140,6 +133,8 @@ export const InsightsScreen: FC<MainTabScreenProps<"Insights">> = function Insig
 }
 
 function StatCard({ label, value }: { label: string; value: string }) {
+  const { $statCard, $statValue, $statLabel } = useStyles()
+
   return (
     <View style={$statCard}>
       <Text text={value} style={$statValue} numberOfLines={1} adjustsFontSizeToFit />
@@ -158,51 +153,10 @@ const $heading: TextStyle = {
   marginTop: spacing.sm,
 }
 
-const $sectionTitle: TextStyle = {
-  marginTop: spacing.lg,
-  marginBottom: spacing.sm,
-  color: colors.palette.primary800,
-}
-
 const $statsRow: ViewStyle = {
   flexDirection: "row",
   gap: spacing.sm,
   marginBottom: spacing.sm,
-}
-
-const $statCard: ViewStyle = {
-  flex: 1,
-  backgroundColor: colors.palette.neutral100,
-  borderRadius: 16,
-  paddingHorizontal: spacing.md,
-  paddingVertical: spacing.lg,
-  alignItems: "center",
-  justifyContent: "center",
-}
-
-const $statValue: TextStyle = {
-  fontSize: 26,
-  lineHeight: 34,
-  fontWeight: "bold",
-  color: colors.tint,
-}
-
-const $statLabel: TextStyle = {
-  fontSize: 13,
-  color: colors.textDim,
-  marginTop: spacing.xxs,
-}
-
-const $subLabel: TextStyle = {
-  marginTop: spacing.sm,
-  marginBottom: spacing.xs,
-  color: colors.textDim,
-}
-
-const $typeList: ViewStyle = {
-  backgroundColor: colors.palette.neutral100,
-  borderRadius: 16,
-  padding: spacing.sm,
 }
 
 const $typeRow: ViewStyle = {
@@ -211,49 +165,10 @@ const $typeRow: ViewStyle = {
   marginBottom: spacing.xs,
 }
 
-const $typeLabel: TextStyle = {
-  width: 80,
-  fontSize: 13,
-  color: colors.text,
-}
-
-const $barContainer: ViewStyle = {
-  flex: 1,
-  height: 20,
-  backgroundColor: colors.palette.neutral200,
-  borderRadius: 10,
-  marginHorizontal: spacing.xs,
-  overflow: "hidden",
-}
-
-const $bar: ViewStyle = {
-  height: 20,
-  backgroundColor: colors.tint,
-  borderRadius: 10,
-}
-
-const $typeCount: TextStyle = {
-  width: 30,
-  textAlign: "right",
-  fontSize: 13,
-  fontWeight: "bold",
-  color: colors.text,
-}
-
 const $memberGrid: ViewStyle = {
   flexDirection: "row",
   flexWrap: "wrap",
   gap: spacing.sm,
-}
-
-const $memberCard: ViewStyle = {
-  backgroundColor: colors.palette.neutral100,
-  borderRadius: 16,
-  paddingVertical: spacing.md,
-  paddingHorizontal: spacing.sm,
-  alignItems: "center",
-  minWidth: 90,
-  flex: 1,
 }
 
 const $crownIcon: TextStyle = {
@@ -261,16 +176,113 @@ const $crownIcon: TextStyle = {
   marginBottom: 2,
 }
 
-const $memberCount: TextStyle = {
-  fontSize: 22,
-  lineHeight: 28,
-  fontWeight: "bold",
-  color: colors.palette.primary700,
-}
+const useStyles = themedStyles((colors) => {
+  const $sectionTitle: TextStyle = {
+    marginTop: spacing.lg,
+    marginBottom: spacing.sm,
+    color: colors.palette.primary800,
+  }
 
-const $memberName: TextStyle = {
-  fontSize: 12,
-  lineHeight: 16,
-  color: colors.textDim,
-  marginTop: spacing.xxs,
-}
+  const $statCard: ViewStyle = {
+    flex: 1,
+    backgroundColor: colors.palette.neutral100,
+    borderRadius: 16,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.lg,
+    alignItems: "center",
+    justifyContent: "center",
+  }
+
+  const $statValue: TextStyle = {
+    fontSize: 26,
+    lineHeight: 34,
+    fontWeight: "bold",
+    color: colors.tint,
+  }
+
+  const $statLabel: TextStyle = {
+    fontSize: 13,
+    color: colors.textDim,
+    marginTop: spacing.xxs,
+  }
+
+  const $subLabel: TextStyle = {
+    marginTop: spacing.sm,
+    marginBottom: spacing.xs,
+    color: colors.textDim,
+  }
+
+  const $typeList: ViewStyle = {
+    backgroundColor: colors.palette.neutral100,
+    borderRadius: 16,
+    padding: spacing.sm,
+  }
+
+  const $typeLabel: TextStyle = {
+    width: 80,
+    fontSize: 13,
+    color: colors.text,
+  }
+
+  const $barContainer: ViewStyle = {
+    flex: 1,
+    height: 20,
+    backgroundColor: colors.palette.neutral200,
+    borderRadius: 10,
+    marginHorizontal: spacing.xs,
+    overflow: "hidden",
+  }
+
+  const $bar: ViewStyle = {
+    height: 20,
+    backgroundColor: colors.tint,
+    borderRadius: 10,
+  }
+
+  const $typeCount: TextStyle = {
+    width: 30,
+    textAlign: "right",
+    fontSize: 13,
+    fontWeight: "bold",
+    color: colors.text,
+  }
+
+  const $memberCard: ViewStyle = {
+    backgroundColor: colors.palette.neutral100,
+    borderRadius: 16,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.sm,
+    alignItems: "center",
+    minWidth: 90,
+    flex: 1,
+  }
+
+  const $memberCount: TextStyle = {
+    fontSize: 22,
+    lineHeight: 28,
+    fontWeight: "bold",
+    color: colors.palette.primary700,
+  }
+
+  const $memberName: TextStyle = {
+    fontSize: 12,
+    lineHeight: 16,
+    color: colors.textDim,
+    marginTop: spacing.xxs,
+  }
+  return {
+    $sectionTitle,
+    $statCard,
+    $statValue,
+    $statLabel,
+    $subLabel,
+    $typeList,
+    $typeLabel,
+    $barContainer,
+    $bar,
+    $typeCount,
+    $memberCard,
+    $memberCount,
+    $memberName,
+  }
+})
