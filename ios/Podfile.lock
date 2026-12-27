@@ -177,7 +177,7 @@ PODS:
     - React-utils
     - ReactNativeDependencies
     - Yoga
-  - React-Core-prebuilt (0.83.4):
+  - React-Core-prebuilt (0.83.10):
     - ReactNativeDependencies
   - React-Core/CoreModulesHeaders (0.83.10):
     - hermes-engine
@@ -2597,7 +2597,7 @@ SPEC CHECKSUMS:
   React: c8a434eb4c7720649ce29b79ec65a8a085d9ef89
   React-callinvoker: 4c2b5f172ed44389be239e98c3f337c5196cace7
   React-Core: bf2977380d26b10c311fc205c66f856bc46d19cd
-  React-Core-prebuilt: 06b2302abd997b4f7888797a3ee2d0a161e0cdc0
+  React-Core-prebuilt: ffc80a6a4f95e2810ae23e54f1a611a7f583afd8
   React-CoreModules: a3ce5ded6a0e1ce1994afe27108d91a3c1cfb815
   React-cxxreact: f6321e3f111c22152d95505cfdb5ca7f31319276
   React-debug: 4f438e5a751a73ea73cded17cd51db62588d7bac
