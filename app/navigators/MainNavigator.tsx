@@ -1,13 +1,13 @@
 import React from "react";
 
 import { BottomTabScreenProps, createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { useColors, themedStyles, spacing, typography } from "app/theme";
+import { useColors, typography } from "app/theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Text, TextStyle, TouchableOpacity, View, ViewStyle } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from "react-native";
 import { GroupHomeScreen, HomeScreen, InsightsScreen, ProfileScreen } from "app/screens";
 import { CompositeScreenProps } from "@react-navigation/native";
 import { AppStackParamList, AppStackScreenProps } from "./AppNavigator";
-import { Icon } from "app/components/Icon";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { ScheduleModal } from "app/components/ScheduleModal";
 import { useScheduleStore } from "app/store";
 
@@ -31,157 +31,138 @@ function ScheduleLoadPlaceholder() {
   return <View />;
 }
 
-function ScheduleButton({ onPress }: { onPress?: () => void }) {
-  const { $scheduleButton, $scheduleButtonLabel } = useStyles();
-
-  return (
-    <TouchableOpacity
-      accessibilityRole="button"
-      accessibilityLabel="Schedule a load"
-      style={$scheduleButtonWrapper}
-      onPress={onPress}
-      activeOpacity={0.8}
-    >
-      <View style={$scheduleButton}>
-        <Text style={$scheduleButtonText}>+</Text>
-      </View>
-      <Text style={$scheduleButtonLabel}>Schedule</Text>
-    </TouchableOpacity>
-  );
-}
+const icons = {
+  Home: ["home-outline", "home"],
+  GroupHome: ["people-outline", "people"],
+  Insights: ["stats-chart-outline", "stats-chart"],
+  Profile: ["person-outline", "person"],
+} as const;
 
 export function MainNavigator() {
   const colors = useColors();
-
-  const { $tabBar } = useStyles();
-
-  const { bottom } = useSafeAreaInsets();
+  const { bottom, left, right } = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   const isScheduling = useScheduleStore((s) => s.isScheduling);
   const openScheduler = useScheduleStore((s) => s.openScheduler);
+  const availableWidth = width - left - right;
+  const compact = availableWidth < 375;
+  const active = colors.dark ? colors.tint : colors.palette.primary900;
 
   return (
-    <>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
       <Tab.Navigator
-        screenOptions={{
+        screenOptions={({ route }) => ({
           headerShown: false,
           tabBarHideOnKeyboard: true,
-          tabBarStyle: [$tabBar, { height: bottom + 70 }],
-          tabBarActiveTintColor: colors.tint,
+          tabBarStyle: [
+            styles.bar,
+            {
+              width: availableWidth - (compact ? 16 : 28),
+              marginBottom: Math.max(bottom, 10),
+              backgroundColor: colors.palette.neutral100,
+              borderColor: colors.separator,
+              shadowColor: colors.hero,
+            },
+          ],
+          tabBarActiveTintColor: active,
           tabBarInactiveTintColor: colors.textDim,
-          tabBarLabelStyle: $tabBarLabel,
-          tabBarItemStyle: $tabBarItem,
-        }}
-      >
-        <Tab.Screen
-          name="Home"
-          component={HomeScreen}
-          options={{
-            tabBarLabel: "Home",
-            tabBarIcon: ({ focused }) => (
-              <Icon icon="home" color={focused ? colors.tint : undefined} size={30} />
+          tabBarActiveBackgroundColor: colors.palette.primary50,
+          tabBarLabelPosition: "below-icon",
+          tabBarLabelStyle: [styles.label, compact && styles.small],
+          tabBarItemStyle: styles.item,
+          tabBarIcon: ({ focused, color }) =>
+            route.name === "ScheduleLoad" ? null : (
+              <Ionicons name={icons[route.name][focused ? 1 : 0]} color={color} size={23} />
             ),
-          }}
-        />
+        })}
+      >
+        <Tab.Screen name="Home" component={HomeScreen} />
         <Tab.Screen
           name="GroupHome"
           component={GroupHomeScreen}
-          options={{
-            tabBarLabel: "Your Group",
-            tabBarIcon: ({ focused }) => (
-              <Icon icon="users" color={focused ? colors.tint : undefined} size={30} />
-            ),
-          }}
+          options={{ title: "Group", tabBarAccessibilityLabel: "Your Group" }}
         />
         <Tab.Screen
           name="ScheduleLoad"
           component={ScheduleLoadPlaceholder}
           listeners={{
-            tabPress: (e) => {
-              e.preventDefault();
+            tabPress: (event) => {
+              event.preventDefault();
               openScheduler();
             },
           }}
           options={{
-            tabBarLabel: () => null,
-            tabBarIcon: () => null,
-            tabBarButton: (props) => <ScheduleButton onPress={props.onPress as () => void} />,
-          }}
-        />
-        <Tab.Screen
-          name="Insights"
-          component={InsightsScreen}
-          options={{
-            tabBarLabel: "Insights",
-            tabBarIcon: ({ focused }) => (
-              <Icon icon="menu" color={focused ? colors.tint : undefined} size={25} />
+            tabBarButton: ({ onPress }) => (
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel="Schedule a load"
+                style={styles.schedule}
+                onPress={onPress}
+                activeOpacity={0.7}
+              >
+                <View style={[styles.add, { backgroundColor: colors.action }]}>
+                  <Ionicons name="add" color={colors.onAction} size={27} />
+                </View>
+                <Text
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  maxFontSizeMultiplier={1.2}
+                  style={[styles.label, compact && styles.small, { color: active }]}
+                >
+                  Schedule
+                </Text>
+              </TouchableOpacity>
             ),
           }}
         />
-        <Tab.Screen
-          name="Profile"
-          component={ProfileScreen}
-          options={{
-            tabBarLabel: "Profile",
-            tabBarIcon: ({ focused }) => (
-              <Icon icon="person" color={focused ? colors.tint : undefined} size={25} />
-            ),
-          }}
-        />
+        <Tab.Screen name="Insights" component={InsightsScreen} />
+        <Tab.Screen name="Profile" component={ProfileScreen} />
       </Tab.Navigator>
       {isScheduling && <ScheduleModal />}
-    </>
+    </View>
   );
 }
 
-const $tabBarItem: ViewStyle = {
-  paddingTop: spacing.md,
-};
-
-const $tabBarLabel: TextStyle = {
-  fontSize: 12,
-  fontFamily: typography.primary.medium,
-  lineHeight: 16,
-};
-
-const $scheduleButtonWrapper: ViewStyle = {
-  top: -20,
-  justifyContent: "center",
-  alignItems: "center",
-};
-
-const $scheduleButtonText: TextStyle = {
-  fontSize: 32,
-  color: "#FFFFFF",
-  fontWeight: "bold",
-  lineHeight: 34,
-};
-
-const useStyles = themedStyles((colors) => {
-  const $tabBar: ViewStyle = {
-    backgroundColor: colors.background,
-    borderTopColor: colors.transparent,
-  };
-
-  const $scheduleButton: ViewStyle = {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    backgroundColor: colors.action,
+const styles = StyleSheet.create({
+  bar: {
+    alignSelf: "center",
+    maxWidth: 540,
+    height: 70,
+    marginTop: 6,
+    paddingHorizontal: 6,
+    paddingTop: 6,
+    paddingBottom: 6,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderRadius: 32,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.14,
+    shadowRadius: 12,
+    elevation: 6,
+  },
+  item: {
+    borderRadius: 26,
+    overflow: "hidden",
+  },
+  label: {
+    fontSize: 12,
+    lineHeight: 16,
+    fontFamily: typography.primary.semiBold,
+    marginBottom: 1,
+  },
+  small: { fontSize: 10 },
+  schedule: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "flex-end",
+    gap: 1,
+    paddingBottom: 5,
+  },
+  add: {
+    width: 44,
+    height: 31,
+    borderRadius: 16,
     justifyContent: "center",
     alignItems: "center",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    elevation: 8,
-  };
-
-  const $scheduleButtonLabel: TextStyle = {
-    fontSize: 12,
-    fontFamily: typography.primary.medium,
-    lineHeight: 16,
-    marginTop: 4,
-    color: colors.text,
-  };
-  return { $tabBar, $scheduleButton, $scheduleButtonLabel };
+  },
 });
