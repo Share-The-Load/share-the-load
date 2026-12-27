@@ -30,7 +30,9 @@ export function useBackButtonHandler(canExit: (routeName: string) => boolean) {
     const onBackPress = () => {
       if (!navigationRef.isReady()) return false
 
-      const routeName = getActiveRouteName(navigationRef.getRootState())
+      const state = navigationRef.getRootState()
+      if (!state) return false
+      const routeName = getActiveRouteName(state)
 
       if (canExitRef.current(routeName)) {
         BackHandler.exitApp()

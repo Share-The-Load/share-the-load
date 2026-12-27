@@ -18,6 +18,10 @@ Development defaults to `http://localhost:3000/sharetheload`. To use a test serv
 
 Run `yarn typecheck` and `yarn test`. The Node tests use mocked native modules. Check both bundles with `npx expo export --platform ios --platform android`.
 
+## Dependency updates
+
+Keep React aligned with the renderer bundled in React Native. Run `npx expo install --check` after SDK updates. The Yarn resolutions in `package.json` address advisories in Expo’s glob matching and CLI validation tools, plus the version checks in Reanimated and Worklets. Yarn warns because these fixes fall outside the upstream ranges. Recheck the overrides when updating those packages and remove them when upstream supports patched versions.
+
 ## Release checklist
 
 1. Deploy the [shared API migration](https://github.com/brett-strouse/strousetechnologies-api/pull/4) first. Follow the backend guide in `docs/sharetheload.md`. Check health, test a delivered reset link and keep the previous hostname available to older clients.

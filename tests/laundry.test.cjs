@@ -190,3 +190,37 @@ test("late bearer failures use a completed refresh only within the same session"
   state().signIn({ token: "other", refreshToken: "other-refresh", userId: 2 })
   assert.equal(await api.renewSession("Bearer old"), false)
 })
+
+test("Android back presses wait for navigation state and use the active nested screen", () => {
+  let state, onBack, exited = false
+  const navigation = loadModule("navigators/navigationUtilities", {
+    react: { useRef: (current) => ({ current }), useEffect: (effect) => effect() },
+    "react-native": {
+      Platform: { OS: "android" },
+      BackHandler: {
+        addEventListener: (_, handler) => { onBack = handler },
+        exitApp: () => { exited = true },
+      },
+    },
+    "@react-navigation/native": {
+      createNavigationContainerRef: () => ({ isReady: () => true, getRootState: () => state }),
+    },
+    "../config": {},
+    "../utils/useIsMounted": {},
+    "../utils/storage": {},
+  })
+  navigation.useBackButtonHandler((route) => route === "Home")
+  assert.equal(onBack(), false)
+  assert.equal(exited, false)
+  state = { routes: [{ name: "Main", state: { routes: [{ name: "Home" }] } }] }
+  assert.equal(onBack(), true)
+  assert.equal(exited, true)
+})
+
+test("reservation labels preserve the local clock after an ISO round trip", () => {
+  const { formatDate } = loadModule("utils/formatDate")
+  const morning = new Date(2026, 5, 8, 10, 0)
+  const evening = new Date(2026, 5, 8, 21, 0)
+  assert.equal(formatDate(morning.toISOString(), "EEE, MMM d 'at' h:mm a"), "Mon, Jun 8 at 10:00 AM")
+  assert.equal(formatDate(evening.toISOString(), "h:mm a"), "9:00 PM")
+})
