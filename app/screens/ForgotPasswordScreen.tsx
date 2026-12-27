@@ -81,10 +81,9 @@ export const ForgotPasswordScreen: FC<ForgotPasswordScreenProps> = function Forg
         setIsLoading(false)
         Alert.alert("Success", "If your account exists, you’ll receive a link that expires in 15 minutes.")
       })
-      .catch((error: any) => {
+      .catch(() => {
         setIsLoading(false)
         Alert.alert("Error", "An error occurred. Please try again later")
-        console.log(error)
       })
   }
 

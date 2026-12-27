@@ -66,20 +66,10 @@ export function useNavigationPersistence(storage: Storage, persistenceKey: strin
   const initNavState = navigationRestoredDefaultState(Config.persistNavigation)
   const [isRestored, setIsRestored] = useState(initNavState)
 
-  const routeNameRef = useRef<keyof AppStackParamList | undefined>(undefined)
-
   const onNavigationStateChange = (state: NavigationState | undefined) => {
-    const previousRouteName = routeNameRef.current
     if (state !== undefined) {
       const currentRouteName = getActiveRouteName(state)
 
-      if (previousRouteName !== currentRouteName) {
-        if (__DEV__) {
-          console.log(currentRouteName)
-        }
-      }
-
-      routeNameRef.current = currentRouteName as keyof AppStackParamList
       if (!initNavState && currentRouteName !== "OnboardingFlow") {
         storage.save(
           persistenceKey,

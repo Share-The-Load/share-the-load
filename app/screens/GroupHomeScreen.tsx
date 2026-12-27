@@ -129,7 +129,7 @@ export const GroupHomeScreen: FC<GroupHomeScreenProps> = function GroupHomeScree
                 setSlogan(response.slogan);
               }
             })
-            .catch((e) => console.log(e));
+            .catch(() => Alert.alert("Couldn’t load a slogan", "Please try again."));
         }
 
         async function submitEditGroup() {
@@ -180,8 +180,8 @@ export const GroupHomeScreen: FC<GroupHomeScreenProps> = function GroupHomeScree
             } else {
               Alert.alert("Error", "Could not generate invite link");
             }
-          } catch (e) {
-            console.log(e);
+          } catch {
+            Alert.alert("Couldn’t share the invite", "Please try again.");
           }
         }
 

@@ -86,7 +86,7 @@ export const ProfileScreen: FC<ProfileScreenProps> = function ProfileScreen() {
                 refetch();
               } else Alert.alert("Couldn’t save load time");
             })
-            .catch((e) => console.log(e));
+            .catch(() => Alert.alert("Couldn’t save changes", "Please try again."));
         }
 
         function callEditProfile() {
@@ -103,7 +103,7 @@ export const ProfileScreen: FC<ProfileScreenProps> = function ProfileScreen() {
               setIsEditing(false);
               refetch();
             })
-            .catch((e) => console.log(e));
+            .catch(() => Alert.alert("Couldn’t save changes", "Please try again."));
         }
 
         function callDeleteAccount() {

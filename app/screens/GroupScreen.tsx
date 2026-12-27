@@ -65,10 +65,13 @@ export const GroupScreen: FC<GroupScreenProps> = function GroupScreen(_props) {
         if (response.kind === "ok") {
           setSearchedGroups(response.groups)
         } else {
-          setSearchedGroups([])
+          throw new Error("Group search failed")
         }
       })
-      .catch((e) => console.log(e))
+      .catch(() => {
+        setSearchedGroups([])
+        Alert.alert("Couldn’t search groups", "Check your connection and try again.")
+      })
       .finally(() => {
         setIsLoading(false)
         setHasSearched(true)

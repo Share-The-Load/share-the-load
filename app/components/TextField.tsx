@@ -132,6 +132,7 @@ export const TextField = forwardRef(function TextField(props: TextFieldProps, re
 
   return (
     <TouchableOpacity
+      accessible={false}
       activeOpacity={1}
       style={$containerStyles}
       onPress={focusInput}
@@ -151,6 +152,7 @@ export const TextField = forwardRef(function TextField(props: TextFieldProps, re
 
         <TextInput
           ref={input}
+          accessibilityLabel={label}
           underlineColorAndroid={colors.transparent}
           textAlignVertical="top"
           placeholder={placeholder}
