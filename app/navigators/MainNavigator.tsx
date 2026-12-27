@@ -5,7 +5,8 @@ import { useColors, typography } from "app/theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from "react-native";
 import { GroupHomeScreen, HomeScreen, InsightsScreen, ProfileScreen } from "app/screens";
-import { CompositeScreenProps } from "@react-navigation/native";
+import { CompositeScreenProps, useLocale } from "@react-navigation/native";
+import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { AppStackParamList, AppStackScreenProps } from "./AppNavigator";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { ScheduleModal } from "app/components/ScheduleModal";
@@ -25,6 +26,35 @@ export type MainTabScreenProps<T extends keyof MainNavigatorParamList> = Composi
 >;
 
 const Tab = createBottomTabNavigator<MainNavigatorParamList>();
+const barPadding = 6;
+
+function TabHighlight({ index, count }: { index: number; count: number }) {
+  const colors = useColors();
+  const { direction } = useLocale();
+  const position = useSharedValue(index);
+
+  React.useEffect(() => {
+    position.value = withSpring(index, {
+      duration: 400,
+      dampingRatio: 1,
+      overshootClamping: true,
+      reduceMotion: ReduceMotion.System,
+    });
+  }, [index, position]);
+
+  // Translate in tab widths so resizing keeps the highlight aligned mid-flight.
+  const slide = useAnimatedStyle(() => ({
+    transform: [{ translateX: `${position.value * (direction === "rtl" ? -100 : 100)}%` as const }],
+  }));
+
+  return (
+    <View style={styles.track} pointerEvents="none">
+      <Animated.View
+        style={[styles.item, { width: `${100 / count}%`, backgroundColor: colors.palette.primary50 }, slide]}
+      />
+    </View>
+  );
+}
 
 // Placeholder — never actually rendered since we intercept the tab press
 function ScheduleLoadPlaceholder() {
@@ -51,7 +81,7 @@ export function MainNavigator() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <Tab.Navigator
-        screenOptions={({ route }) => ({
+        screenOptions={({ route, navigation }) => ({
           headerShown: false,
           tabBarHideOnKeyboard: true,
           tabBarStyle: [
@@ -66,7 +96,10 @@ export function MainNavigator() {
           ],
           tabBarActiveTintColor: active,
           tabBarInactiveTintColor: colors.textDim,
-          tabBarActiveBackgroundColor: colors.palette.primary50,
+          tabBarBackground: () => {
+            const { routes } = navigation.getState();
+            return <TabHighlight index={routes.findIndex((tab) => tab.key === route.key)} count={routes.length} />;
+          },
           tabBarLabelPosition: "below-icon",
           tabBarLabelStyle: [styles.label, compact && styles.small],
           tabBarItemStyle: styles.item,
@@ -129,9 +162,9 @@ const styles = StyleSheet.create({
     maxWidth: 540,
     height: 70,
     marginTop: 6,
-    paddingHorizontal: 6,
-    paddingTop: 6,
-    paddingBottom: 6,
+    paddingHorizontal: barPadding,
+    paddingTop: barPadding,
+    paddingBottom: barPadding,
     borderWidth: StyleSheet.hairlineWidth,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderRadius: 32,
@@ -139,6 +172,11 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.14,
     shadowRadius: 12,
     elevation: 6,
+  },
+  track: {
+    flex: 1,
+    flexDirection: "row",
+    margin: barPadding,
   },
   item: {
     borderRadius: 26,
