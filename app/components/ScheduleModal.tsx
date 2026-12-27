@@ -225,6 +225,9 @@ export function ScheduleModal() {
 }
 
 const $modalScrollView: ViewStyle = {
+  width: "100%",
+  maxWidth: 760,
+  alignSelf: "center",
   marginVertical: 50,
   paddingHorizontal: spacing.xs,
 }

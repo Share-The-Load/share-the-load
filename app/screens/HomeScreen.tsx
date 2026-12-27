@@ -3,7 +3,7 @@ import { Alert, Image, Pressable, RefreshControl, View } from "react-native";
 import { Button, Icon, Screen, Text, DataLoader } from "app/components";
 import { useAuthStore, useScheduleStore } from "app/store";
 import { api, type GroupDay, type Load } from "app/services/api";
-import { useColors, spacing } from "app/theme";
+import { useColors, spacing, useWideLayout } from "app/theme";
 import { getLoadImage } from "app/constants/images";
 import { formatDate } from "app/utils/formatDate";
 import { roomStatus } from "app/utils/laundry";
@@ -52,6 +52,7 @@ function Schedule({
   refetch: () => void;
 }) {
   const colors = useColors();
+  const wide = useWideLayout();
   const userId = useAuthStore((s) => s.userId);
   useEffect(() => {
     if (userId)
@@ -105,109 +106,115 @@ function Schedule({
         resizeMode="contain"
         style={{ height: 64, width: "100%" }}
       />
-      <View style={{ backgroundColor: colors.hero, padding: 20, borderRadius: 24, gap: 10 }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-          <View
-            style={{
-              height: 10,
-              width: 10,
-              borderRadius: 5,
-              backgroundColor: active ? "#FFD28C" : "#7CE5BA",
-            }}
-          />
-          <Text
-            size="xs"
-            weight="bold"
-            style={{ letterSpacing: 1.4, color: "#D4EAFE" }}
-            text="LAUNDRY ROOM"
-          />
-        </View>
-        <Text
-          size="xl"
-          weight="bold"
-          style={{ color: "#FFFFFF" }}
-          text={active ? "Reserved now" : "Available now"}
-        />
-        <Text style={{ color: "#E4F2FA" }} text={detail} />
-        <Button
-          preset="default"
-          text="Schedule a load"
-          style={{ marginTop: 6, backgroundColor: "#FFFFFF", borderWidth: 0 }}
-          textStyle={{ color: "#194E82" }}
-          onPress={() => open()}
-        />
-      </View>
-      {upcoming && (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityHint="Choose a different time"
-          onPress={() => open(upcoming)}
-          style={{ padding: 16, borderRadius: 16, backgroundColor: colors.palette.primary50, gap: 4 }}
-        >
-          <Text
-            weight="bold"
-            text={"Your next load · " + upcoming.load_type}
-            style={{ color: colors.palette.primary800 }}
-          />
-          <Text size="sm" text={when(upcoming)} />
-          <Text size="sm" weight="medium" style={{ color: colors.tint }} text="Reschedule →" />
-        </Pressable>
-      )}
-      <Text preset="subheading" text="Schedule" style={{ marginTop: 4 }} />
-      <View style={{ flexDirection: "row", gap: 8 }}>
-        {["Everyone", "My loads"].map((label, i) => (
-          <Button
-            key={label}
-            style={{ flex: 1, minHeight: 44 }}
-            preset={mine === !!i ? "primary" : "default"}
-            accessibilityState={{ selected: mine === !!i }}
-            text={label}
-            onPress={() => setMine(!!i)}
-          />
-        ))}
-      </View>
-      {emptyCount === days.length && (
-        <Text
-          style={{ color: colors.textDim }}
-          text={mine ? "You have no loads scheduled." : "No loads scheduled yet."}
-        />
-      )}
-      {days.map((day, i) => {
-        const loads = rows[i];
-        if (!loads.length && !emptyDays) return null;
-        return (
-          <View key={day.day} style={{ gap: 8 }}>
-            <Text
-              weight="medium"
-              style={{ marginTop: 6 }}
-              text={i === 0 ? "Today" : i === 1 ? "Tomorrow" : day.day}
-            />
-            {!loads.length && (
-              <Text
-                size="sm"
-                style={{ color: colors.textDim }}
-                text={mine ? "No loads for you" : "No reservations"}
+      <View style={wide ? { flexDirection: "row", gap: 28 } : { gap: spacing.sm }}>
+        <View style={{ gap: spacing.sm, flex: wide ? 1 : undefined }}>
+          <View style={{ backgroundColor: colors.hero, padding: 20, borderRadius: 24, gap: 10 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+              <View
+                style={{
+                  height: 10,
+                  width: 10,
+                  borderRadius: 5,
+                  backgroundColor: active ? "#FFD28C" : "#7CE5BA",
+                }}
               />
-            )}
-            {loads.map((load) => (
-              <Reservation
-                key={load.load_id}
-                load={load}
-                mine={own(load)}
-                future={Date.parse(load.start_time) > now}
-                refetch={refetch}
+              <Text
+                size="xs"
+                weight="bold"
+                style={{ letterSpacing: 1.4, color: "#D4EAFE" }}
+                text="LAUNDRY ROOM"
+              />
+            </View>
+            <Text
+              size="xl"
+              weight="bold"
+              style={{ color: "#FFFFFF" }}
+              text={active ? "Reserved now" : "Available now"}
+            />
+            <Text style={{ color: "#E4F2FA" }} text={detail} />
+            <Button
+              preset="default"
+              text="Schedule a load"
+              style={{ marginTop: 6, backgroundColor: "#FFFFFF", borderWidth: 0 }}
+              textStyle={{ color: "#194E82" }}
+              onPress={() => open()}
+            />
+          </View>
+          {upcoming && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityHint="Choose a different time"
+              onPress={() => open(upcoming)}
+              style={{ padding: 16, borderRadius: 16, backgroundColor: colors.palette.primary50, gap: 4 }}
+            >
+              <Text
+                weight="bold"
+                text={"Your next load · " + upcoming.load_type}
+                style={{ color: colors.palette.primary800 }}
+              />
+              <Text size="sm" text={when(upcoming)} />
+              <Text size="sm" weight="medium" style={{ color: colors.tint }} text="Reschedule →" />
+            </Pressable>
+          )}
+        </View>
+        <View style={{ gap: spacing.sm, flex: wide ? 1.3 : undefined }}>
+          <Text preset="subheading" text="Schedule" style={{ marginTop: 4 }} />
+          <View style={{ flexDirection: "row", gap: 8 }}>
+            {["Everyone", "My loads"].map((label, i) => (
+              <Button
+                key={label}
+                style={{ flex: 1, minHeight: 44 }}
+                preset={mine === !!i ? "primary" : "default"}
+                accessibilityState={{ selected: mine === !!i }}
+                text={label}
+                onPress={() => setMine(!!i)}
               />
             ))}
           </View>
-        );
-      })}
-      {emptyCount > 0 && (
-        <Button
-          preset="clear"
-          text={emptyDays ? "Hide empty days" : `Show empty days (${emptyCount})`}
-          onPress={() => setEmptyDays(!emptyDays)}
-        />
-      )}
+          {emptyCount === days.length && (
+            <Text
+              style={{ color: colors.textDim }}
+              text={mine ? "You have no loads scheduled." : "No loads scheduled yet."}
+            />
+          )}
+          {days.map((day, i) => {
+            const loads = rows[i];
+            if (!loads.length && !emptyDays) return null;
+            return (
+              <View key={day.day} style={{ gap: 8 }}>
+                <Text
+                  weight="medium"
+                  style={{ marginTop: 6 }}
+                  text={i === 0 ? "Today" : i === 1 ? "Tomorrow" : day.day}
+                />
+                {!loads.length && (
+                  <Text
+                    size="sm"
+                    style={{ color: colors.textDim }}
+                    text={mine ? "No loads for you" : "No reservations"}
+                  />
+                )}
+                {loads.map((load) => (
+                  <Reservation
+                    key={load.load_id}
+                    load={load}
+                    mine={own(load)}
+                    future={Date.parse(load.start_time) > now}
+                    refetch={refetch}
+                  />
+                ))}
+              </View>
+            );
+          })}
+          {emptyCount > 0 && (
+            <Button
+              preset="clear"
+              text={emptyDays ? "Hide empty days" : `Show empty days (${emptyCount})`}
+              onPress={() => setEmptyDays(!emptyDays)}
+            />
+          )}
+        </View>
+      </View>
     </Screen>
   );
 }

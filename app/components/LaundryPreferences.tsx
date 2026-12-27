@@ -5,7 +5,7 @@ import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/d
 import { format } from "date-fns"
 import { Button, Text } from "app/components"
 import { api, type Preference, type User } from "app/services/api"
-import { useColors, appearanceMode, setAppearance } from "app/theme"
+import { useColors, useWideLayout, appearanceMode, setAppearance } from "app/theme"
 import { reminderOptions, saveReminders } from "app/services/reminders"
 import { minutesBetween, reminderLabels, type ReminderOptions } from "app/utils/laundry"
 import { confirmAction } from "app/utils/feedback"
@@ -19,52 +19,59 @@ function dateFor(time: string) {
 }
 
 export function LaundryPreferences({ profile, refetch }: { profile: User; refetch: () => void }) {
+  const wide = useWideLayout()
   const colors = useColors()
   const [editing, setEditing] = useState<Preference>()
   return (
     <>
-      <Text preset="subheading" text="Weekly hours" style={{ marginTop: 20 }} />
-      <Text
-        size="sm"
-        style={{ color: colors.textDim, marginVertical: 8 }}
-        text="Choose a day to edit or copy its hours. Times follow your phone’s time zone."
-      />
-      {week.map((day) => {
-        const pref = profile.preferences.find((p) => p.day === day)
-        if (!pref) return null
-        const duration = minutesBetween(pref.start_time, pref.end_time)
-        return (
-          <Pressable
-            key={day}
-            accessibilityRole="button"
-            onPress={() => setEditing(pref)}
-            style={{ paddingVertical: 14, borderBottomWidth: 1, borderColor: colors.separator }}
-          >
-            <View
-              style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 }}
-            >
-              <Text weight="medium" text={day} />
-              <Text
-                style={{ color: colors.tint, flexShrink: 1 }}
-                text={duration > 0 ? `${pref.startTime} – ${pref.endTime}  ›` : "Off  ›"}
-              />
-            </View>
-            {duration > 0 && duration < profile.load_time && (
-              <Text size="sm" style={{ color: colors.error }} text="A full load won’t fit. Tap to adjust." />
-            )}
-          </Pressable>
-        )
-      })}
-      {editing && (
-        <HoursEditor
-          preference={editing}
-          minutes={profile.load_time}
-          close={() => setEditing(undefined)}
-          saved={refetch}
-        />
-      )}
-      <ReminderSettings id={profile.user_id} />
-      <AppearanceSettings />
+      <View style={wide ? { flexDirection: "row", gap: 28 } : undefined}>
+        <View style={{ flex: wide ? 1 : undefined }}>
+          <Text preset="subheading" text="Weekly hours" style={{ marginTop: 20 }} />
+          <Text
+            size="sm"
+            style={{ color: colors.textDim, marginVertical: 8 }}
+            text="Choose a day to edit or copy its hours. Times follow your phone’s time zone."
+          />
+          {week.map((day) => {
+            const pref = profile.preferences.find((p) => p.day === day)
+            if (!pref) return null
+            const duration = minutesBetween(pref.start_time, pref.end_time)
+            return (
+              <Pressable
+                key={day}
+                accessibilityRole="button"
+                onPress={() => setEditing(pref)}
+                style={{ paddingVertical: 14, borderBottomWidth: 1, borderColor: colors.separator }}
+              >
+                <View
+                  style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 }}
+                >
+                  <Text weight="medium" text={day} />
+                  <Text
+                    style={{ color: colors.tint, flexShrink: 1 }}
+                    text={duration > 0 ? `${pref.startTime} – ${pref.endTime}  ›` : "Off  ›"}
+                  />
+                </View>
+                {duration > 0 && duration < profile.load_time && (
+                  <Text size="sm" style={{ color: colors.error }} text="A full load won’t fit. Tap to adjust." />
+                )}
+              </Pressable>
+            )
+          })}
+          {editing && (
+            <HoursEditor
+              preference={editing}
+              minutes={profile.load_time}
+              close={() => setEditing(undefined)}
+              saved={refetch}
+            />
+          )}
+        </View>
+        <View style={{ flex: wide ? 1 : undefined }}>
+          <ReminderSettings id={profile.user_id} />
+          <AppearanceSettings />
+        </View>
+      </View>
     </>
   )
 }
@@ -125,7 +132,7 @@ function HoursEditor({
   return (
     <Modal isVisible onBackdropPress={() => !busy && close()} onBackButtonPress={() => !busy && close()}>
       <ScrollView
-        style={{ flexGrow: 0, borderRadius: 24, backgroundColor: colors.palette.neutral100 }}
+        style={{ width: "100%", maxWidth: 580, alignSelf: "center", flexGrow: 0, borderRadius: 24, backgroundColor: colors.palette.neutral100 }}
         contentContainerStyle={{ padding: 20, gap: 14 }}
       >
         <Text preset="subheading" text={"Laundry hours · " + preference.day} />
@@ -219,7 +226,7 @@ function ReminderSettings({ id }: { id: number }) {
           key={key}
           style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}
         >
-          <Text text={reminderLabels[key]} />
+          <Text style={{ flexShrink: 1 }} text={reminderLabels[key]} />
           <Switch
             disabled={busy}
             value={settings[key]}

@@ -272,6 +272,9 @@ const useStyles = themedStyles((colors) => {
   }
 
   const $formContainer: ViewStyle = {
+    width: "100%",
+    maxWidth: 560,
+    alignSelf: "center",
     backgroundColor: colors.panel,
     borderRadius: 20,
     paddingHorizontal: spacing.lg,

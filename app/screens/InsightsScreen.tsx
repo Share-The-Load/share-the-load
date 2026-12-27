@@ -2,7 +2,7 @@ import React, { FC, useCallback } from "react"
 import { ImageStyle, Text as RNText, TextStyle, View, ViewStyle } from "react-native"
 import { MainTabScreenProps } from "app/navigators"
 import { DataLoader, Screen, Text } from "app/components"
-import { themedStyles, spacing } from "app/theme"
+import { themedStyles, spacing, useWideLayout } from "app/theme"
 import { useAuthStore } from "app/store"
 import { api } from "app/services/api"
 import type { InsightsData, LoadTypeCount, MemberLoadCount } from "app/services/api/api.types"
@@ -15,6 +15,8 @@ function formatTime(minutes: number): string {
 }
 
 export const InsightsScreen: FC<MainTabScreenProps<"Insights">> = function InsightsScreen(_props) {
+  const wide = useWideLayout()
+
   const {
     $sectionTitle,
     $subLabel,
@@ -45,68 +47,74 @@ export const InsightsScreen: FC<MainTabScreenProps<"Insights">> = function Insig
         <Screen preset="scroll" safeAreaEdges={["top"]} contentContainerStyle={$container}>
           <Text preset="heading" text="Insights" style={$heading} />
 
-          {/* Your Stats */}
-          <Text preset="subheading" text="Your Stats" style={$sectionTitle} />
-          <View style={$statsRow}>
-            <StatCard label="Total Loads" value={String(data.user.totalLoads)} />
-            <StatCard label="Scheduled time" value={formatTime(data.user.totalMinutes)} />
-          </View>
-
-          {data.user.loadsByType.length > 0 && (
-            <>
-              <Text preset="default" text="By Type" style={$subLabel} />
-              <View style={$typeList}>
-                {data.user.loadsByType.map((item: LoadTypeCount) => (
-                  <View key={item.type} style={$typeRow}>
-                    <Text text={item.type} style={$typeLabel} />
-                    <View style={$barContainer}>
-                      <View
-                        style={[
-                          $bar,
-                          {
-                            width: `${Math.max((item.count / Math.max(data.user.totalLoads, 1)) * 100, 8)}%`,
-                          },
-                        ]}
-                      />
-                    </View>
-                    <Text text={String(item.count)} style={$typeCount} />
-                  </View>
-                ))}
+          <View style={wide ? { flexDirection: "row", gap: 28 } : undefined}>
+            <View style={{ flex: wide ? 1 : undefined }}>
+              {/* Your Stats */}
+              <Text preset="subheading" text="Your Stats" style={$sectionTitle} />
+              <View style={$statsRow}>
+                <StatCard label="Total Loads" value={String(data.user.totalLoads)} />
+                <StatCard label="Scheduled time" value={formatTime(data.user.totalMinutes)} />
               </View>
-            </>
-          )}
 
-          {/* Group Stats */}
-          <Text preset="subheading" text="Group Stats" style={$sectionTitle} />
-          <View style={$statsRow}>
-            <StatCard label="Total Loads" value={String(data.group.totalLoads)} />
-            <StatCard label="Scheduled time" value={formatTime(data.group.totalMinutes)} />
-          </View>
-
-          {data.group.loadsByType.length > 0 && (
-            <>
-              <Text preset="default" text="By Type" style={$subLabel} />
-              <View style={$typeList}>
-                {data.group.loadsByType.map((item: LoadTypeCount) => (
-                  <View key={item.type} style={$typeRow}>
-                    <Text text={item.type} style={$typeLabel} />
-                    <View style={$barContainer}>
-                      <View
-                        style={[
-                          $bar,
-                          {
-                            width: `${Math.max((item.count / Math.max(data.group.totalLoads, 1)) * 100, 8)}%`,
-                          },
-                        ]}
-                      />
-                    </View>
-                    <Text text={String(item.count)} style={$typeCount} />
+              {data.user.loadsByType.length > 0 && (
+                <>
+                  <Text preset="default" text="By Type" style={$subLabel} />
+                  <View style={$typeList}>
+                    {data.user.loadsByType.map((item: LoadTypeCount) => (
+                      <View key={item.type} style={$typeRow}>
+                        <Text text={item.type} style={$typeLabel} />
+                        <View style={$barContainer}>
+                          <View
+                            style={[
+                              $bar,
+                              {
+                                width: `${Math.max((item.count / Math.max(data.user.totalLoads, 1)) * 100, 8)}%`,
+                              },
+                            ]}
+                          />
+                        </View>
+                        <Text text={String(item.count)} style={$typeCount} />
+                      </View>
+                    ))}
                   </View>
-                ))}
-              </View>
-            </>
-          )}
+                </>
+              )}
 
+            </View>
+            <View style={{ flex: wide ? 1 : undefined }}>
+              {/* Group Stats */}
+              <Text preset="subheading" text="Group Stats" style={$sectionTitle} />
+              <View style={$statsRow}>
+                <StatCard label="Total Loads" value={String(data.group.totalLoads)} />
+                <StatCard label="Scheduled time" value={formatTime(data.group.totalMinutes)} />
+              </View>
+
+              {data.group.loadsByType.length > 0 && (
+                <>
+                  <Text preset="default" text="By Type" style={$subLabel} />
+                  <View style={$typeList}>
+                    {data.group.loadsByType.map((item: LoadTypeCount) => (
+                      <View key={item.type} style={$typeRow}>
+                        <Text text={item.type} style={$typeLabel} />
+                        <View style={$barContainer}>
+                          <View
+                            style={[
+                              $bar,
+                              {
+                                width: `${Math.max((item.count / Math.max(data.group.totalLoads, 1)) * 100, 8)}%`,
+                              },
+                            ]}
+                          />
+                        </View>
+                        <Text text={String(item.count)} style={$typeCount} />
+                      </View>
+                    ))}
+                  </View>
+                </>
+              )}
+
+            </View>
+          </View>
           {data.group.loadsPerMember.length > 0 && (
             <>
               <Text preset="default" text="Loads Per Member" style={$subLabel} />
