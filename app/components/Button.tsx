@@ -1,5 +1,6 @@
 import React, { ComponentType } from "react"
 import {
+  Platform,
   Pressable,
   PressableProps,
   PressableStateCallbackType,
@@ -71,6 +72,8 @@ export function Button(props: ButtonProps) {
 
   return (
     <Pressable
+      // Android Fabric can keep the previous text color after switching presets.
+      key={Platform.OS === "android" ? preset : undefined}
       style={$viewStyle}
       accessibilityRole="button"
       accessibilityState={{ disabled: !!disabled }}
